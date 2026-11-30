@@ -97,13 +97,23 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
   return (
     <div className="flex h-full flex-col">
       {/* Brand */}
-      <div className="px-5 py-6 select-none">
-        <p className="text-base font-semibold tracking-tight text-ink leading-tight">
-          MindDump
-        </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Clarity for an overcrowded mind
-        </p>
+      <div className="px-5 pt-6 pb-5 mb-3 border-b border-border bg-paper/40 select-none">
+        <div className="flex items-center gap-3">
+          <img
+            src="/favicon.svg"
+            alt=""
+            aria-hidden="true"
+            className="h-8 w-8 shrink-0"
+          />
+          <div className="min-w-0">
+            <p className="text-[17px] font-semibold tracking-tight text-ink leading-none">
+              MindDump
+            </p>
+            <p className="mt-1 text-[11px] text-muted-foreground leading-snug">
+              Clarity for an overcrowded mind
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Primary nav */}

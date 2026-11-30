@@ -16,7 +16,7 @@ export const PROJECT_LINKS: ProjectLinkConfig[] = [
     key: 'github',
     label: 'GitHub Repository',
     description: 'Source code and development',
-    url: null,
+    url: 'https://github.com/nikhilagarwal03/MindDump',
   },
   {
     key: 'youtube',
@@ -28,7 +28,7 @@ export const PROJECT_LINKS: ProjectLinkConfig[] = [
     key: 'pitchDeck',
     label: 'Pitch Deck',
     description: 'The idea, problem, and vision',
-    url: null,
+    url: '/MindDump-Pitch-Deck.pdf',
   },
 ]
 

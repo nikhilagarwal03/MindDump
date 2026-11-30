@@ -34,9 +34,17 @@ export default function About() {
       {/* Product identity */}
       <section aria-labelledby="identity-heading" className="flex flex-col gap-3">
         <div className="rounded-xl border border-border bg-surface px-6 py-5 shadow-warm-xs flex flex-col gap-2">
-          <h2 id="identity-heading" className="text-lg font-semibold text-ink tracking-tight">
-            MindDump
-          </h2>
+          <div className="flex items-center gap-3">
+            <img
+              src="/favicon.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-8 w-8 shrink-0"
+            />
+            <h2 id="identity-heading" className="text-lg font-semibold text-ink tracking-tight">
+              MindDump
+            </h2>
+          </div>
           <p className="text-sm font-medium text-forest">
             Clarity for an overcrowded mind.
           </p>

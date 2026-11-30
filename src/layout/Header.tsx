@@ -48,10 +48,18 @@ export function Header({ onMenuOpen }: HeaderProps) {
         <Menu size={18} aria-hidden="true" />
       </button>
 
-      {/* Current page title */}
-      <span className="text-sm font-medium text-ink tracking-tight">
-        {PAGE_TITLES[page] ?? page}
-      </span>
+      {/* Current page title + compact brand mark */}
+      <div className="flex flex-1 items-center justify-between min-w-0">
+        <span className="text-sm font-medium text-ink tracking-tight truncate">
+          {PAGE_TITLES[page] ?? page}
+        </span>
+        <img
+          src="/favicon.svg"
+          alt=""
+          aria-hidden="true"
+          className="h-6 w-6 shrink-0"
+        />
+      </div>
     </header>
   )
 }
