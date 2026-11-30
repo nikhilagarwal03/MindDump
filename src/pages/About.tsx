@@ -174,16 +174,6 @@ export default function About() {
           })}
         </ul>
       </section>
-
-      {/* Creator footer */}
-      <footer className="pt-4 border-t border-border flex flex-col gap-1">
-        <p className="text-xs text-muted-foreground">
-          Made as an experiment in building something meaningful.
-        </p>
-        <p className="text-xs text-ink/80 font-medium">
-          Designed &amp; developed by Nikhil Agarwal.
-        </p>
-      </footer>
     </div>
   )
 }

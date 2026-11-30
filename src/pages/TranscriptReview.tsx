@@ -1,18 +1,23 @@
-import { useState, useRef, useEffect, useId } from 'react'
+import { useState, useRef, useEffect, useCallback, useId } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { InlineNotice } from '../components/common/InlineNotice'
+import { ProcessingState } from '../components/common/ProcessingState'
+import { untangleTranscript } from '../lib/ai/untangleClient'
+import type { LanguageOption } from '../lib/language'
+import type { UntangleResult } from '../types/ai'
 
 /* ================================================================
-   TranscriptReview — review and edit raw thoughts before AI
-   processing (to be added in a later phase).
+   TranscriptReview — review and edit raw thoughts, then submit to
+   /api/untangle for structured AI organization.
    ================================================================ */
 
 interface TranscriptReviewProps {
   transcript: string
+  language: LanguageOption
   onTranscriptChange: (value: string) => void
   onBack: () => void
-  onUntangle: () => void
+  onUntangleSuccess: (result: UntangleResult) => void
   onDiscard: () => void
 }
 
@@ -24,15 +29,19 @@ function countWords(text: string): number {
 
 export default function TranscriptReview({
   transcript,
+  language,
   onTranscriptChange,
   onBack,
-  onUntangle,
+  onUntangleSuccess,
   onDiscard,
 }: TranscriptReviewProps) {
   const textareaId = useId()
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const abortControllerRef = useRef<AbortController | null>(null)
 
   const [confirmingDiscard, setConfirmingDiscard] = useState(false)
+  const [isProcessing, setIsProcessing] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   /* Auto-resize textarea to fit content on mount and whenever transcript changes */
   useEffect(() => {
@@ -42,10 +51,42 @@ export default function TranscriptReview({
     el.style.height = `${el.scrollHeight}px`
   }, [transcript])
 
-  const handleUntangle = () => {
-    if (!transcript.trim()) return
-    onUntangle()
-  }
+  /* Abort any in-flight request on unmount */
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort()
+    }
+  }, [])
+
+  const handleUntangle = useCallback(async () => {
+    if (!transcript.trim() || isProcessing) return
+
+    abortControllerRef.current?.abort()
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
+    setConfirmingDiscard(false)
+    setErrorMessage(null)
+    setIsProcessing(true)
+
+    const result = await untangleTranscript(
+      { transcript, language },
+      controller.signal,
+    )
+
+    if (controller.signal.aborted) {
+      return
+    }
+
+    setIsProcessing(false)
+
+    if (!result.ok) {
+      setErrorMessage(result.message)
+      return
+    }
+
+    onUntangleSuccess(result.data)
+  }, [isProcessing, language, onUntangleSuccess, transcript])
 
   const isEmpty = !transcript.trim()
   const wordCount = countWords(transcript)
@@ -57,6 +98,7 @@ export default function TranscriptReview({
         <button
           type="button"
           onClick={onBack}
+          disabled={isProcessing}
           className={cn(
             'inline-flex items-center gap-1.5 -ml-1.5 px-1.5 py-1 rounded-md',
             'text-sm font-medium text-muted-foreground',
@@ -79,7 +121,7 @@ export default function TranscriptReview({
           Anything to add or change?
         </h1>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Give it a quick read. Make sure we've got it right.
+          Give it a quick read. Make sure we&apos;ve got it right.
         </p>
       </header>
 
@@ -93,9 +135,11 @@ export default function TranscriptReview({
           id={textareaId}
           ref={textareaRef}
           value={transcript}
+          disabled={isProcessing}
           onChange={(e) => {
             onTranscriptChange(e.target.value)
             if (confirmingDiscard) setConfirmingDiscard(false)
+            if (errorMessage) setErrorMessage(null)
           }}
           rows={8}
           placeholder="Your thoughts will appear here..."
@@ -120,7 +164,7 @@ export default function TranscriptReview({
         </div>
 
         {/* Calm guidance when transcript is empty */}
-        {isEmpty && (
+        {isEmpty && !isProcessing && (
           <InlineNotice
             message="There’s nothing in your transcript yet. Add a few thoughts above, or head back to Today to start fresh."
             actionLabel="Back to Today"
@@ -128,6 +172,24 @@ export default function TranscriptReview({
           />
         )}
       </section>
+
+      {/* Genuine loading state while /api/untangle is in progress */}
+      {isProcessing && (
+        <ProcessingState
+          message="Untangling your thoughts..."
+          secondaryText="Finding what's connected and separating what's on your mind."
+        />
+      )}
+
+      {/* Error & retry notice */}
+      {errorMessage && !isProcessing && (
+        <InlineNotice
+          tone="error"
+          message={errorMessage}
+          actionLabel="Try again"
+          onAction={handleUntangle}
+        />
+      )}
 
       {/* Action bar */}
       <div className="flex flex-col gap-4 pt-2 border-t border-border">
@@ -172,6 +234,7 @@ export default function TranscriptReview({
             {/* Secondary action: Discard */}
             <button
               type="button"
+              disabled={isProcessing}
               onClick={() => setConfirmingDiscard(true)}
               className={cn(
                 'inline-flex items-center justify-center',
@@ -188,20 +251,22 @@ export default function TranscriptReview({
             <button
               type="button"
               onClick={handleUntangle}
-              disabled={isEmpty}
-              aria-disabled={isEmpty}
+              disabled={isEmpty || isProcessing}
+              aria-disabled={isEmpty || isProcessing}
               className={cn(
                 'inline-flex items-center justify-center gap-2',
                 'rounded-lg px-5 py-2.5 text-sm font-medium',
                 'transition-all duration-100',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                isEmpty
+                isEmpty || isProcessing
                   ? 'bg-sage text-muted-foreground cursor-not-allowed opacity-60'
                   : 'bg-forest text-primary-foreground hover:bg-forest/90 active:scale-[0.98]',
               )}
             >
-              <span>Untangle my thoughts</span>
-              <ArrowRight size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+              <span>{isProcessing ? 'Untangling…' : 'Untangle my thoughts'}</span>
+              {!isProcessing && (
+                <ArrowRight size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+              )}
             </button>
           </div>
         )}
@@ -209,4 +274,3 @@ export default function TranscriptReview({
     </div>
   )
 }
-

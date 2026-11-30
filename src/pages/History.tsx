@@ -1,14 +1,17 @@
-import { useState, useMemo } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { formatRelativeDate } from '../lib/date'
+import {
+  getAllSessions,
+  subscribeSessionsChanged,
+} from '../lib/storage/sessionStorage'
 import { usePage } from '../hooks/usePage'
-import { DumpDetail } from '../components/common/DumpDetail'
-import type { BrainDump } from '../types/dump'
-import { SAMPLE_DUMPS } from '../data/sampleDumps'
+import { SavedSessionDetail } from '../components/common/SavedSessionDetail'
+import { InlineNotice } from '../components/common/InlineNotice'
 
 /* ================================================================
-   Empty state — shown when no entries exist
+   Empty state — shown when no saved sessions exist
    ================================================================ */
 function HistoryEmptyState({ onGoToToday }: { onGoToToday: () => void }) {
   return (
@@ -31,7 +34,7 @@ function HistoryEmptyState({ onGoToToday }: { onGoToToday: () => void }) {
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         )}
       >
-        Start a dump
+        Go to Today
       </button>
     </div>
   )
@@ -40,35 +43,51 @@ function HistoryEmptyState({ onGoToToday }: { onGoToToday: () => void }) {
 /* ================================================================
    History — page root
    ================================================================ */
-interface HistoryProps {
-  /** Allows future integration with real saved entries */
-  entries?: BrainDump[]
-}
-
-export default function History({ entries = SAMPLE_DUMPS }: HistoryProps) {
+export default function History() {
   const { navigate } = usePage()
+  const [{ sessions, warning }, setLoadState] = useState(() => getAllSessions())
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const savedScrollTopRef = useRef(0)
 
-  /* Ensure chronological order, newest first */
-  const sortedEntries = useMemo(
-    () =>
-      [...entries].sort(
-        (a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime(),
-      ),
-    [entries],
-  )
+  useEffect(() => {
+    return subscribeSessionsChanged(() => {
+      setLoadState(getAllSessions())
+    })
+  }, [])
 
-  const selectedEntry = useMemo(
-    () => sortedEntries.find((item) => item.id === selectedId) ?? null,
-    [sortedEntries, selectedId],
-  )
+  const handleOpenSession = useCallback((id: string) => {
+    const main = document.getElementById('main-content')
+    savedScrollTopRef.current = main?.scrollTop ?? 0
+    setSelectedId(id)
+    if (main) {
+      main.scrollTop = 0
+    }
+  }, [])
 
-  if (selectedEntry) {
+  const handleBackToList = useCallback(() => {
+    setSelectedId(null)
+    requestAnimationFrame(() => {
+      const main = document.getElementById('main-content')
+      if (main) {
+        main.scrollTop = savedScrollTopRef.current
+      }
+    })
+  }, [])
+
+  const handleDeleted = useCallback(() => {
+    setSelectedId(null)
+    setLoadState(getAllSessions())
+  }, [])
+
+  if (selectedId !== null) {
+    const selectedSession =
+      sessions.find((item) => item.id === selectedId) ?? null
     return (
-      <DumpDetail
-        entry={selectedEntry}
+      <SavedSessionDetail
+        session={selectedSession}
         backLabel="Back to History"
-        onBack={() => setSelectedId(null)}
+        onBack={handleBackToList}
+        onDeleted={handleDeleted}
       />
     )
   }
@@ -84,25 +103,14 @@ export default function History({ entries = SAMPLE_DUMPS }: HistoryProps) {
           Your mind, revisited.
         </h1>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Everything you've taken a moment to get out of your head.
+          Everything you&apos;ve taken a moment to get out of your head.
         </p>
       </header>
 
-      {/* Prototype transparency notice — shown when displaying sample entries */}
-      {sortedEntries.some((item) => item.kind === 'sample') && (
-        <div
-          role="note"
-          className="rounded-lg border border-border bg-sand/60 px-4 py-2.5 flex items-center justify-between gap-3"
-        >
-          <p className="text-xs text-muted-foreground">
-            <span className="font-medium text-ink/80">Sample entries</span> — illustrative
-            archive content until saving is connected.
-          </p>
-        </div>
-      )}
+      {warning && <InlineNotice tone="neutral" message={warning} />}
 
       {/* List or Empty state */}
-      {sortedEntries.length === 0 ? (
+      {sessions.length === 0 ? (
         <HistoryEmptyState onGoToToday={() => navigate('today')} />
       ) : (
         <section aria-label="Saved brain dumps">
@@ -110,54 +118,50 @@ export default function History({ entries = SAMPLE_DUMPS }: HistoryProps) {
             role="list"
             className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden list-none p-0 m-0"
           >
-            {sortedEntries.map((entry) => (
-              <li key={entry.id}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedId(entry.id)}
-                  className={cn(
-                    'group w-full text-left px-4 py-4 sm:px-5',
-                    'flex items-start justify-between gap-4',
-                    'hover:bg-sage/30 transition-colors duration-100',
-                    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                  )}
-                >
-                  <div className="min-w-0 flex-1 flex flex-col gap-1">
-                    {/* Title */}
-                    <p className="text-[15px] font-medium text-ink leading-snug group-hover:text-forest transition-colors duration-100">
-                      {entry.title}
-                    </p>
+            {sessions.map((session) => {
+              const previewText = session.originalText
+                .replace(/\s+/g, ' ')
+                .trim()
 
-                    {/* One-line summary/preview */}
-                    <p className="text-sm text-muted-foreground truncate">
-                      {entry.summary}
-                    </p>
+              return (
+                <li key={session.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSession(session.id)}
+                    className={cn(
+                      'group w-full text-left px-4 py-4 sm:px-5',
+                      'flex items-start justify-between gap-4',
+                      'hover:bg-sage/30 transition-colors duration-100',
+                      'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                    )}
+                  >
+                    <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+                      {/* Date/time */}
+                      <span className="text-xs text-muted-foreground">
+                        {formatRelativeDate(session.createdAt)}
+                      </span>
 
-                    {/* Metadata: date/time + optional thought count */}
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground/80">
-                      <span>{formatRelativeDate(entry.savedAt)}</span>
-                      {typeof entry.thoughtCount === 'number' && (
-                        <>
-                          <span className="text-muted-foreground/40" aria-hidden="true">
-                            ·
-                          </span>
-                          <span>
-                            {entry.thoughtCount} thought{entry.thoughtCount !== 1 ? 's' : ''}
-                          </span>
-                        </>
-                      )}
+                      {/* AI summary */}
+                      <p className="text-[15px] font-medium text-ink leading-snug line-clamp-2 group-hover:text-forest transition-colors duration-100">
+                        {session.summary}
+                      </p>
+
+                      {/* Short transcript preview */}
+                      <p className="text-sm text-muted-foreground truncate">
+                        {previewText}
+                      </p>
                     </div>
-                  </div>
 
-                  <ChevronRight
-                    size={16}
-                    strokeWidth={1.75}
-                    className="shrink-0 mt-1 text-muted-foreground/40 group-hover:text-forest transition-colors duration-100"
-                    aria-hidden="true"
-                  />
-                </button>
-              </li>
-            ))}
+                    <ChevronRight
+                      size={16}
+                      strokeWidth={1.75}
+                      className="shrink-0 mt-1 text-muted-foreground/40 group-hover:text-forest transition-colors duration-100"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}

@@ -44,8 +44,26 @@ export function AppLayout({ children }: AppLayoutProps) {
           className="flex-1 overflow-y-auto"
         >
           {/* Constrain, center, and pad content */}
-          <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-10 md:py-12 lg:px-10">
-            {children}
+          <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col px-4 py-8 sm:px-6 sm:py-10 md:py-12 lg:px-10">
+            <div className="flex-1">{children}</div>
+
+            <footer className="mt-14 pt-4 border-t border-border flex flex-col gap-1">
+              <p className="text-xs text-muted-foreground">
+                Made as an experiment in building something meaningful.
+              </p>
+              <p className="text-xs text-ink/80 font-medium">
+                Designed &amp; developed by{' '}
+                <a
+                  href="https://nikhilagarwalportfolio.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-forest hover:underline underline-offset-4"
+                >
+                  Nikhil Agarwal
+                </a>
+                .
+              </p>
+            </footer>
           </div>
         </main>
       </div>

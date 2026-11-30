@@ -1,24 +1,59 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { cn } from '../lib/utils'
-
-/* ================================================================
-   Types
-   ================================================================ */
-type LanguageOption = 'english' | 'hindi' | 'hinglish'
-
-const LANGUAGE_OPTIONS: { value: LanguageOption; label: string }[] = [
-  { value: 'english', label: 'English' },
-  { value: 'hindi', label: 'Hindi' },
-  { value: 'hinglish', label: 'Hinglish / mixed language' },
-]
-
-const AI_PROVIDERS = ['Groq', 'OpenRouter'] as const
+import { LANGUAGE_OPTIONS } from '../lib/language'
+import type { LanguageOption } from '../lib/language'
+import {
+  getAllSessions,
+  clearAllSessions,
+  subscribeSessionsChanged,
+} from '../lib/storage/sessionStorage'
 
 /* ================================================================
    Settings — page root
    ================================================================ */
-export default function Settings() {
-  const [language, setLanguage] = useState<LanguageOption>('english')
+interface SettingsProps {
+  language: LanguageOption
+  onLanguageChange: (language: LanguageOption) => void
+  onAllDataCleared?: () => void
+}
+
+export default function Settings({
+  language,
+  onLanguageChange,
+  onAllDataCleared,
+}: SettingsProps) {
+  const [savedCount, setSavedCount] = useState<number>(
+    () => getAllSessions().sessions.length,
+  )
+  const [confirmingClear, setConfirmingClear] = useState(false)
+  const [clearFeedback, setClearFeedback] = useState<{
+    message: string
+    isError: boolean
+  } | null>(null)
+
+  useEffect(() => {
+    return subscribeSessionsChanged(() => {
+      setSavedCount(getAllSessions().sessions.length)
+    })
+  }, [])
+
+  function handleConfirmClearAll() {
+    const res = clearAllSessions()
+    setConfirmingClear(false)
+    if (res.ok) {
+      setSavedCount(0)
+      setClearFeedback({
+        message: 'All locally saved MindDump sessions have been removed from this browser.',
+        isError: false,
+      })
+      onAllDataCleared?.()
+    } else {
+      setClearFeedback({
+        message: res.message,
+        isError: true,
+      })
+    }
+  }
 
   return (
     <div className="flex flex-col gap-10">
@@ -82,7 +117,7 @@ export default function Settings() {
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
-                    onClick={() => setLanguage(option.value)}
+                    onClick={() => onLanguageChange(option.value)}
                     className={cn(
                       'px-3.5 py-2 rounded-lg border text-sm font-medium',
                       'transition-colors duration-100',
@@ -101,68 +136,7 @@ export default function Settings() {
         </div>
       </section>
 
-      {/* Section 2 — AI configuration */}
-      <section aria-labelledby="ai-heading" className="flex flex-col gap-3">
-        <h2
-          id="ai-heading"
-          className="text-xs font-semibold tracking-wider uppercase text-muted-foreground"
-        >
-          AI provider
-        </h2>
-
-        <div className="rounded-xl border border-border bg-surface divide-y divide-border">
-          {/* Provider options (disabled in prototype) */}
-          <div className="px-5 py-4 flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[15px] font-medium text-ink">Provider</p>
-              <span className="text-xs text-muted-foreground">
-                Not available in prototype
-              </span>
-            </div>
-
-            <div className="flex flex-wrap gap-2" aria-disabled="true">
-              {AI_PROVIDERS.map((provider) => (
-                <button
-                  key={provider}
-                  type="button"
-                  disabled
-                  className="px-3.5 py-2 rounded-lg border border-border bg-background text-sm font-medium text-muted-foreground opacity-60 cursor-not-allowed"
-                >
-                  {provider}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Model selection placeholder */}
-          <div className="px-5 py-4 flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label
-                htmlFor="model-placeholder"
-                className="text-[15px] font-medium text-ink"
-              >
-                Model
-              </label>
-              <span className="text-xs text-muted-foreground">
-                Connect a provider first
-              </span>
-            </div>
-            <select
-              id="model-placeholder"
-              disabled
-              defaultValue=""
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-muted-foreground opacity-60 cursor-not-allowed"
-            >
-              <option value="">Default model (unavailable in prototype)</option>
-            </select>
-            <p className="text-xs text-muted-foreground leading-relaxed pt-1">
-              AI configuration will be available when MindDump&apos;s processing layer is connected.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 3 — Privacy */}
+      {/* Section 2 — Privacy */}
       <section aria-labelledby="privacy-heading" className="flex flex-col gap-3">
         <h2
           id="privacy-heading"
@@ -173,10 +147,10 @@ export default function Settings() {
 
         <div className="rounded-xl border border-border bg-surface px-5 py-4 flex flex-col gap-2.5 text-sm text-ink/90 leading-relaxed">
           <p>
-            Your thoughts are personal. MindDump is designed to be transparent about where your words go.
+            Saved dumps are stored locally in this browser on this device. MindDump does not currently sync saved sessions between devices.
           </p>
           <p className="text-muted-foreground">
-            When AI processing is added in a future phase, organizing a brain dump may send your transcript to an external AI provider. Right now, in this UI prototype, no AI processing or external data transmission is taking place.
+            Browser LocalStorage is not encrypted, and clearing browser storage (by you or your browser) may remove saved thoughts. When you untangle a brain dump, the transcript is sent to the configured external AI provider.
           </p>
         </div>
       </section>
@@ -192,43 +166,90 @@ export default function Settings() {
 
         <div className="rounded-xl border border-border bg-surface divide-y divide-border">
           {/* Delete a thought */}
-          <div className="px-5 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-            <div className="flex flex-col gap-1">
-              <p className="text-[15px] font-medium text-ink">
-                Delete a thought
-              </p>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Individual saved thoughts can be deleted once local persistence is implemented.
-              </p>
-            </div>
-            <button
-              type="button"
-              disabled
-              title="Not available in prototype"
-              className="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-medium text-muted-foreground opacity-60 cursor-not-allowed"
-            >
-              Not available in prototype
-            </button>
+          <div className="px-5 py-4 flex flex-col gap-1">
+            <p className="text-[15px] font-medium text-ink">
+              Delete a thought
+            </p>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Individual saved thoughts can be deleted from their detail view in History or Search.
+            </p>
           </div>
 
           {/* Clear all data */}
-          <div className="px-5 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-            <div className="flex flex-col gap-1">
-              <p className="text-[15px] font-medium text-ink">
-                Clear all data
-              </p>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                All locally saved brain dumps can be cleared here in a future version.
-              </p>
+          <div className="px-5 py-4 flex flex-col gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+              <div className="flex flex-col gap-1">
+                <p className="text-[15px] font-medium text-ink">
+                  Clear all data
+                </p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Delete all locally saved MindDump sessions from this browser ({savedCount}{' '}
+                  {savedCount === 1 ? 'session' : 'sessions'} stored).
+                </p>
+              </div>
+              {!confirmingClear && (
+                <button
+                  type="button"
+                  disabled={savedCount === 0}
+                  onClick={() => {
+                    setClearFeedback(null)
+                    setConfirmingClear(true)
+                  }}
+                  className={cn(
+                    'self-start sm:self-center shrink-0 px-3.5 py-1.5 rounded-lg border text-xs font-medium',
+                    'transition-colors duration-100',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                    savedCount === 0
+                      ? 'border-border bg-background text-muted-foreground opacity-60 cursor-not-allowed'
+                      : 'border-border bg-background text-ink hover:bg-sage/40',
+                  )}
+                >
+                  Clear all data
+                </button>
+              )}
             </div>
-            <button
-              type="button"
-              disabled
-              title="Not available in prototype"
-              className="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-medium text-muted-foreground opacity-60 cursor-not-allowed"
-            >
-              Not available in prototype
-            </button>
+
+            {confirmingClear && (
+              <div
+                role="alertdialog"
+                aria-label="Confirm clear all saved data"
+                className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border border-border bg-sand/60 px-4 py-3"
+              >
+                <p className="text-xs text-ink leading-snug">
+                  Delete all {savedCount} locally saved MindDump{' '}
+                  {savedCount === 1 ? 'session' : 'sessions'} from this browser? This cannot be undone.
+                </p>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingClear(false)}
+                    className="px-3 py-1.5 rounded-md border border-border bg-surface text-xs font-medium text-ink hover:bg-sage/50 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConfirmClearAll}
+                    className="px-3 py-1.5 rounded-md bg-destructive text-primary-foreground text-xs font-medium hover:bg-destructive/90 transition-colors"
+                  >
+                    Delete all
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {clearFeedback && (
+              <p
+                role={clearFeedback.isError ? 'alert' : 'status'}
+                aria-live="polite"
+                className={cn(
+                  'text-xs',
+                  clearFeedback.isError ? 'text-destructive' : 'text-muted-foreground',
+                )}
+              >
+                {clearFeedback.message}
+              </p>
+            )}
           </div>
         </div>
       </section>

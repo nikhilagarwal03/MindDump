@@ -37,6 +37,7 @@ export function PageProvider({ children, defaultPage = 'today' }: PageProviderPr
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function usePage(): PageContextValue {
   const ctx = useContext(PageContext)
   if (!ctx) {

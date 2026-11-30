@@ -1,9 +1,14 @@
-import type { BrainDump } from '../types/dump'
+import type { SavedSession } from '../types/session.ts'
 
-export type MatchSource = 'title' | 'summary' | 'transcript' | 'thought'
+export type MatchSource =
+  | 'summary'
+  | 'category'
+  | 'item'
+  | 'focus'
+  | 'transcript'
 
-export interface SearchResult {
-  entry: BrainDump
+export interface SessionSearchResult {
+  session: SavedSession
   preview: string
   matchSource: MatchSource
 }
@@ -26,42 +31,82 @@ function buildTranscriptSnippet(text: string, query: string): string {
 }
 
 /**
- * Simple case-insensitive partial text search across title, summary,
- * original transcript, and organized thoughts. Results are returned
- * in chronological order (newest first).
+ * Case-insensitive partial keyword search across saved MindDump sessions.
+ * Searches summary, category titles, category items, focus suggestions,
+ * and originalText (never searching internal IDs or timestamps).
+ * Returns unique matching sessions ordered newest first.
  */
-export function searchDumps(entries: BrainDump[], rawQuery: string): SearchResult[] {
+export function searchSessions(
+  sessions: SavedSession[],
+  rawQuery: string,
+): SessionSearchResult[] {
   const query = rawQuery.trim().toLowerCase()
   if (!query) return []
 
-  const sorted = [...entries].sort(
-    (a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime(),
+  const sorted = [...sessions].sort(
+    (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
   )
 
-  const results: SearchResult[] = []
+  const results: SessionSearchResult[] = []
 
-  for (const entry of sorted) {
-    const inTitle = entry.title.toLowerCase().includes(query)
-    const inSummary = entry.summary.toLowerCase().includes(query)
-    const matchedThought = entry.organizedThoughts?.find((t) =>
-      t.toLowerCase().includes(query),
-    )
-    const inTranscript = entry.excerpt.toLowerCase().includes(query)
-
-    if (!inTitle && !inSummary && !matchedThought && !inTranscript) {
+  for (const session of sorted) {
+    const inSummary = session.summary.toLowerCase().includes(query)
+    if (inSummary) {
+      results.push({
+        session,
+        preview: buildTranscriptSnippet(session.originalText, query),
+        matchSource: 'summary',
+      })
       continue
     }
 
-    if (inTitle) {
-      results.push({ entry, preview: entry.summary, matchSource: 'title' })
-    } else if (inSummary) {
-      results.push({ entry, preview: entry.summary, matchSource: 'summary' })
-    } else if (matchedThought) {
-      results.push({ entry, preview: matchedThought, matchSource: 'thought' })
-    } else {
+    const matchedCategory = session.categories.find((cat) =>
+      cat.title.toLowerCase().includes(query),
+    )
+    if (matchedCategory) {
       results.push({
-        entry,
-        preview: buildTranscriptSnippet(entry.excerpt, query),
+        session,
+        preview: `${matchedCategory.title}: ${matchedCategory.items.slice(0, 2).join(' · ')}`,
+        matchSource: 'category',
+      })
+      continue
+    }
+
+    let matchedCategoryItem: { title: string; item: string } | null = null
+    for (const cat of session.categories) {
+      const foundItem = cat.items.find((item) =>
+        item.toLowerCase().includes(query),
+      )
+      if (foundItem) {
+        matchedCategoryItem = { title: cat.title, item: foundItem }
+        break
+      }
+    }
+    if (matchedCategoryItem) {
+      results.push({
+        session,
+        preview: `${matchedCategoryItem.title} — ${matchedCategoryItem.item}`,
+        matchSource: 'item',
+      })
+      continue
+    }
+
+    const matchedFocus = session.focus.find((item) =>
+      item.toLowerCase().includes(query),
+    )
+    if (matchedFocus) {
+      results.push({
+        session,
+        preview: matchedFocus,
+        matchSource: 'focus',
+      })
+      continue
+    }
+
+    if (session.originalText.toLowerCase().includes(query)) {
+      results.push({
+        session,
+        preview: buildTranscriptSnippet(session.originalText, query),
         matchSource: 'transcript',
       })
     }
@@ -69,4 +114,3 @@ export function searchDumps(entries: BrainDump[], rawQuery: string): SearchResul
 
   return results
 }
-
