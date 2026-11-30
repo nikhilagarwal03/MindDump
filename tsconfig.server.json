@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "./server-dist",
+    "rootDir": ".",
+    "allowImportingTsExtensions": false
+  },
+  "include": [
+    "server.ts",
+    "api/**/*.ts",
+    "src/lib/ai/prompt.ts",
+    "src/lib/ai/validateUntangle.ts",
+    "src/lib/language.ts",
+    "src/types/ai.ts"
+  ]
+}

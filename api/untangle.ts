@@ -1,9 +1,9 @@
 import {
   validateUntangleRequest,
   validateUntangleResponse,
-} from '../src/lib/ai/validateUntangle.ts'
-import { callGroqUntangle } from './_lib/groqProvider.ts'
-import type { UntangleApiError } from '../src/types/ai.ts'
+} from '../src/lib/ai/validateUntangle.js'
+import { callGroqUntangle } from './_lib/groqProvider.js'
+import type { UntangleApiError } from '../src/types/ai.js'
 
 /**
  * Minimal Vercel Node serverless request/response interfaces so this

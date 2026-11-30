@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-ssr
+server-dist
+.git
+.gitignore
+.vercel
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

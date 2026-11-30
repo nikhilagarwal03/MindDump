@@ -1,9 +1,9 @@
-import { validateUntangleResponse } from './validateUntangle.ts'
+import { validateUntangleResponse } from './validateUntangle.js'
 import type {
   UntangleApiError,
   UntangleRequest,
   UntangleResult,
-} from '../../types/ai.ts'
+} from '../../types/ai.js'
 
 export type UntangleClientResult =
   | { ok: true; data: UntangleResult }

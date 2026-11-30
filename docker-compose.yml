@@ -1,0 +1,17 @@
+services:
+  minddump:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: minddump
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env.local
+        required: false
+      - path: .env
+        required: false
+    environment:
+      - PORT=3000
+      - GROQ_MODEL=${GROQ_MODEL:-openai/gpt-oss-120b}
+    restart: unless-stopped

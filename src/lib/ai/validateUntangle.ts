@@ -1,10 +1,10 @@
-import { THOUGHT_CATEGORY_TYPES } from '../../types/ai.ts'
+import { THOUGHT_CATEGORY_TYPES } from '../../types/ai.js'
 import type {
   ThoughtCategoryType,
   UntangleCategory,
   UntangleRequest,
   UntangleResult,
-} from '../../types/ai.ts'
+} from '../../types/ai.js'
 
 export const MAX_TRANSCRIPT_CHARS = 15_000
 

@@ -1,4 +1,4 @@
-import type { LanguageOption } from '../lib/language.ts'
+import type { LanguageOption } from '../lib/language.js'
 
 export const THOUGHT_CATEGORY_TYPES = [
   'task',

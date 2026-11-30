@@ -1,4 +1,4 @@
-import type { LanguageOption } from '../language.ts'
+import type { LanguageOption } from '../language.js'
 
 /**
  * Dedicated system prompt for MindDump's thought-untangling layer.

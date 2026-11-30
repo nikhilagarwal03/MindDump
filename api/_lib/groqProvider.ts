@@ -1,8 +1,8 @@
 import {
   MIND_DUMP_SYSTEM_PROMPT,
   buildUntangleUserPrompt,
-} from '../../src/lib/ai/prompt.ts'
-import type { UntangleRequest } from '../../src/types/ai.ts'
+} from '../../src/lib/ai/prompt.js'
+import type { UntangleRequest } from '../../src/types/ai.js'
 
 const GROQ_CHAT_COMPLETIONS_URL =
   'https://api.groq.com/openai/v1/chat/completions'
