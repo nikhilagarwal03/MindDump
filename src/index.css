@@ -1,0 +1,459 @@
+/* ============================================================
+   MindDump — Global Design System
+   index.css
+   ============================================================ */
+
+/* ---------- Imports ---------- */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/dm-sans";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------- Tailwind v4 theme bridge ----------
+   Maps Tailwind utility classes to our CSS custom properties.
+   shadcn/ui components reference these --color-* vars via
+   the @theme inline block, so our token values flow through
+   automatically to all shadcn primitives.
+   ------------------------------------------------- */
+@theme inline {
+    /* Typography */
+    --font-sans: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
+    --font-heading: var(--font-sans);
+    --font-mono: ui-monospace, 'Cascadia Code', monospace;
+
+    /* Color bridge: Tailwind --color-* → our CSS tokens */
+    --color-background:         var(--background);
+    --color-foreground:         var(--foreground);
+    --color-card:               var(--card);
+    --color-card-foreground:    var(--card-foreground);
+    --color-popover:            var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary:            var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary:          var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted:              var(--muted);
+    --color-muted-foreground:   var(--muted-foreground);
+    --color-accent:             var(--accent);
+    --color-accent-foreground:  var(--accent-foreground);
+    --color-destructive:        var(--destructive);
+    --color-border:             var(--border);
+    --color-input:              var(--input);
+    --color-ring:               var(--ring);
+
+    /* Sidebar (shadcn sidebar component) */
+    --color-sidebar:                    var(--sidebar);
+    --color-sidebar-foreground:         var(--sidebar-foreground);
+    --color-sidebar-primary:            var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent:             var(--sidebar-accent);
+    --color-sidebar-accent-foreground:  var(--sidebar-accent-foreground);
+    --color-sidebar-border:             var(--sidebar-border);
+    --color-sidebar-ring:               var(--sidebar-ring);
+
+    /* Charts (kept neutral; update when charts are built) */
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    /* Radius scale — moderate, not pill-heavy */
+    --radius-sm:  calc(var(--radius) * 0.6);   /* ~3px  */
+    --radius-md:  calc(var(--radius) * 0.8);   /* ~4px  */
+    --radius-lg:  var(--radius);               /* ~6px  */
+    --radius-xl:  calc(var(--radius) * 1.4);   /* ~8px  */
+    --radius-2xl: calc(var(--radius) * 1.8);   /* ~11px */
+    --radius-3xl: calc(var(--radius) * 2.2);   /* ~13px */
+    --radius-4xl: calc(var(--radius) * 2.6);   /* ~16px */
+
+    /* MindDump named brand tokens (available as Tailwind utilities) */
+    --color-paper:    var(--md-paper);
+    --color-ink:      var(--md-ink);
+    --color-forest:   var(--md-forest);
+    --color-sage:     var(--md-sage);
+    --color-sand:     var(--md-sand);
+    --color-muted-tx: var(--md-muted);
+    --color-surface:  var(--md-surface);
+}
+
+/* ============================================================
+   :root — MindDump design tokens (light mode / only mode)
+   All hex values are converted to oklch for compatibility.
+   ============================================================ */
+:root {
+    /* --- MindDump raw palette tokens ---
+       Use these when you need a named reference outside
+       the shadcn variable contract (e.g. custom components).
+       -------------------------------------------------- */
+    --md-paper:   oklch(0.971 0.006 95);   /* #F7F6F2 — warm off-white, page bg  */
+    --md-ink:     oklch(0.198 0.015 136);  /* #252923 — near-black, primary text  */
+    --md-forest:  oklch(0.459 0.064 145);  /* #526B57 — restrained green accent   */
+    --md-sage:    oklch(0.924 0.014 130);  /* #E6E9E1 — subtle green-grey tint    */
+    --md-sand:    oklch(0.922 0.015 90);   /* #E9E5DC — warm beige surface        */
+    --md-muted:   oklch(0.573 0.009 109);  /* #85877F — supporting / meta text    */
+    --md-surface: oklch(1 0 0);            /* #FFFFFF — bright surface / cards    */
+    --md-border:  oklch(0.864 0.009 93);   /* #D8D5CE — warm gray border          */
+
+    /* --- shadcn/ui semantic tokens (mapped to MindDump palette) --- */
+    --background:         var(--md-paper);
+    --foreground:         var(--md-ink);
+
+    --card:               var(--md-surface);
+    --card-foreground:    var(--md-ink);
+
+    --popover:            var(--md-surface);
+    --popover-foreground: var(--md-ink);
+
+    /* primary = Forest green */
+    --primary:            var(--md-forest);
+    --primary-foreground: oklch(0.971 0.006 95); /* paper — readable on forest */
+
+    /* secondary = Sand surface */
+    --secondary:          var(--md-sand);
+    --secondary-foreground: var(--md-ink);
+
+    /* muted = Sage tint */
+    --muted:              var(--md-sage);
+    --muted-foreground:   var(--md-muted);
+
+    /* accent = Sage tint (hover states, selections) */
+    --accent:             var(--md-sage);
+    --accent-foreground:  var(--md-ink);
+
+    /* destructive — standard red, kept visible against paper bg */
+    --destructive:        oklch(0.577 0.245 27.325);
+
+    --border:             var(--md-border);
+    --input:              var(--md-border);
+
+    /* ring = forest, 50% opacity handled by Tailwind utility */
+    --ring:               var(--md-forest);
+
+    /* Radius — moderate rounded corners, never pill */
+    --radius: 0.5rem; /* 8px base */
+
+    /* Charts — neutral for now */
+    --chart-1: oklch(0.459 0.064 145);  /* forest */
+    --chart-2: oklch(0.573 0.009 109);  /* muted  */
+    --chart-3: oklch(0.922 0.015 90);   /* sand   */
+    --chart-4: oklch(0.924 0.014 130);  /* sage   */
+    --chart-5: oklch(0.198 0.015 136);  /* ink    */
+
+    /* Sidebar tokens — will be properly themed when sidebar is built */
+    --sidebar:                    var(--md-sand);
+    --sidebar-foreground:         var(--md-ink);
+    --sidebar-primary:            var(--md-forest);
+    --sidebar-primary-foreground: var(--md-paper);
+    --sidebar-accent:             var(--md-sage);
+    --sidebar-accent-foreground:  var(--md-ink);
+    --sidebar-border:             var(--md-border);
+    --sidebar-ring:               var(--md-forest);
+
+    /* Spacing scale — referenced in component conventions below */
+    --space-1:  0.25rem;   /* 4px  */
+    --space-2:  0.5rem;    /* 8px  */
+    --space-3:  0.75rem;   /* 12px */
+    --space-4:  1rem;      /* 16px */
+    --space-5:  1.25rem;   /* 20px */
+    --space-6:  1.5rem;    /* 24px */
+    --space-8:  2rem;      /* 32px */
+    --space-10: 2.5rem;    /* 40px */
+    --space-12: 3rem;      /* 48px */
+    --space-16: 4rem;      /* 64px */
+
+    /* Shadow — minimal, warm-toned */
+    --shadow-xs: 0 1px 2px 0 oklch(0.198 0.015 136 / 0.06);
+    --shadow-sm: 0 1px 3px 0 oklch(0.198 0.015 136 / 0.08), 0 1px 2px -1px oklch(0.198 0.015 136 / 0.04);
+    --shadow-md: 0 4px 6px -1px oklch(0.198 0.015 136 / 0.07), 0 2px 4px -2px oklch(0.198 0.015 136 / 0.04);
+}
+
+/* Dark mode is not in scope for MVP; placeholder kept minimal */
+.dark {
+    --background:         oklch(0.16 0.012 136);
+    --foreground:         oklch(0.94 0.006 95);
+    --card:               oklch(0.21 0.013 136);
+    --card-foreground:    oklch(0.94 0.006 95);
+    --popover:            oklch(0.21 0.013 136);
+    --popover-foreground: oklch(0.94 0.006 95);
+    --primary:            oklch(0.59 0.072 145);
+    --primary-foreground: oklch(0.16 0.012 136);
+    --secondary:          oklch(0.26 0.012 109);
+    --secondary-foreground: oklch(0.94 0.006 95);
+    --muted:              oklch(0.26 0.012 109);
+    --muted-foreground:   oklch(0.65 0.009 109);
+    --accent:             oklch(0.26 0.012 109);
+    --accent-foreground:  oklch(0.94 0.006 95);
+    --destructive:        oklch(0.70 0.19 22);
+    --border:             oklch(1 0 0 / 10%);
+    --input:              oklch(1 0 0 / 15%);
+    --ring:               oklch(0.59 0.072 145);
+    --sidebar:            oklch(0.21 0.013 136);
+    --sidebar-foreground: oklch(0.94 0.006 95);
+    --sidebar-primary:    oklch(0.59 0.072 145);
+    --sidebar-primary-foreground: oklch(0.16 0.012 136);
+    --sidebar-accent:     oklch(0.26 0.012 109);
+    --sidebar-accent-foreground: oklch(0.94 0.006 95);
+    --sidebar-border:     oklch(1 0 0 / 10%);
+    --sidebar-ring:       oklch(0.59 0.072 145);
+}
+
+/* ============================================================
+   Base layer — reset and global defaults
+   ============================================================ */
+@layer base {
+    /* Box model and border resets */
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    * {
+        @apply border-border outline-ring/50;
+        margin: 0;
+    }
+
+    /* Document */
+    html {
+        font-size: 16px;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        @apply font-sans;
+        font-feature-settings: "cv08", "cv11"; /* DM Sans stylistic sets */
+        font-optical-sizing: auto;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        font-size: 0.9375rem;    /* 15px — restrained body text */
+        line-height: 1.6;
+        font-weight: 400;
+        min-height: 100dvh;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Typography hierarchy */
+    h1, h2, h3, h4, h5, h6 {
+        font-family: var(--font-heading);
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        color: var(--foreground);
+    }
+
+    h1 { font-size: 1.75rem;  font-weight: 600; letter-spacing: -0.02em; } /* Page heading   */
+    h2 { font-size: 1.25rem;  font-weight: 500; }                           /* Section heading */
+    h3 { font-size: 1.0625rem; font-weight: 500; }                          /* Sub-section     */
+    h4 { font-size: 0.9375rem; font-weight: 500; }                          /* Card heading    */
+    h5 { font-size: 0.875rem;  font-weight: 500; }
+    h6 { font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground); }
+
+    p {
+        font-size: 0.9375rem; /* 15px */
+        line-height: 1.65;
+        color: var(--foreground);
+    }
+
+    /* Supporting / secondary text */
+    small,
+    .text-secondary {
+        font-size: 0.8125rem; /* 13px */
+        line-height: 1.5;
+        color: var(--muted-foreground);
+    }
+
+    /* Metadata text */
+    .text-meta {
+        font-size: 0.75rem; /* 12px */
+        line-height: 1.4;
+        letter-spacing: 0.01em;
+        color: var(--muted-foreground);
+    }
+
+    /* Labels / buttons baseline */
+    label,
+    button {
+        font-family: var(--font-sans);
+        font-size: 0.875rem; /* 14px */
+        font-weight: 500;
+        line-height: 1;
+    }
+
+    /* Code */
+    code, kbd, samp, pre {
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+    }
+
+    /* Links */
+    a {
+        color: var(--md-forest);
+        text-decoration-color: oklch(from var(--md-forest) l c h / 0.3);
+        text-underline-offset: 3px;
+        transition: color 150ms ease, text-decoration-color 150ms ease;
+    }
+
+    a:hover {
+        color: oklch(from var(--md-forest) calc(l - 0.06) c h);
+        text-decoration-color: var(--md-forest);
+    }
+
+    /* Focus — visible, accessible, warm */
+    :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+        border-radius: var(--radius-sm);
+    }
+
+    /* Selection */
+    ::selection {
+        background-color: var(--md-sage);
+        color: var(--md-ink);
+    }
+
+    /* Horizontal rule */
+    hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: var(--space-6) 0;
+    }
+
+    /* Lists */
+    ul, ol {
+        padding-inline-start: var(--space-5);
+    }
+
+    li {
+        line-height: 1.65;
+    }
+
+    /* Images */
+    img, svg {
+        display: block;
+        max-width: 100%;
+    }
+
+    /* Form inputs — base style consistent with design tokens */
+    input,
+    textarea,
+    select {
+        font-family: var(--font-sans);
+        font-size: 0.9375rem;
+        color: var(--foreground);
+        background-color: var(--background);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: var(--space-2) var(--space-3);
+        outline: none;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+        width: 100%;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        border-color: var(--ring);
+        box-shadow: 0 0 0 3px oklch(from var(--md-forest) l c h / 0.15);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--muted-foreground);
+    }
+
+    /* Disabled state */
+    input:disabled,
+    textarea:disabled,
+    select:disabled,
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    /* Respect reduced-motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* ============================================================
+   Utilities layer — reusable surface and interaction conventions
+   ============================================================ */
+@layer utilities {
+    /* Surfaces */
+    .surface-paper  { background-color: var(--md-paper);   }
+    .surface-sand   { background-color: var(--md-sand);    }
+    .surface-sage   { background-color: var(--md-sage);    }
+    .surface-white  { background-color: var(--md-surface); }
+
+    /* Typography helpers */
+    .text-ink       { color: var(--md-ink);    }
+    .text-forest    { color: var(--md-forest); }
+    .text-muted-tx  { color: var(--md-muted);  }
+
+    /* Border helpers */
+    .border-warm    { border-color: var(--md-border); }
+    .border-sage    { border-color: var(--md-sage);   }
+
+    /* Interactive states — apply to clickable elements */
+    .interactive {
+        transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+        cursor: pointer;
+    }
+
+    .interactive:hover {
+        background-color: var(--md-sage);
+    }
+
+    .interactive:active {
+        background-color: color-mix(in oklch, var(--md-sage) 80%, var(--md-ink) 10%);
+    }
+
+    /* Forest accent button surface */
+    .interactive-accent {
+        background-color: var(--md-forest);
+        color: var(--md-paper);
+        transition: background-color 150ms ease, box-shadow 150ms ease;
+        cursor: pointer;
+    }
+
+    .interactive-accent:hover {
+        background-color: oklch(from var(--md-forest) calc(l - 0.04) c h);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .interactive-accent:active {
+        background-color: oklch(from var(--md-forest) calc(l - 0.08) c h);
+        box-shadow: none;
+    }
+
+    /* Minimal shadow utility */
+    .shadow-warm-xs { box-shadow: var(--shadow-xs); }
+    .shadow-warm-sm { box-shadow: var(--shadow-sm); }
+    .shadow-warm-md { box-shadow: var(--shadow-md); }
+
+    /* Content width constraint */
+    .content-width {
+        width: 100%;
+        max-width: 42rem;   /* ~672px — editorial column */
+        margin-inline: auto;
+    }
+
+    .content-width-wide {
+        width: 100%;
+        max-width: 64rem;   /* ~1024px — wide layout */
+        margin-inline: auto;
+    }
+}
