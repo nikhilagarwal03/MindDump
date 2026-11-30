@@ -18,11 +18,6 @@ A calm, voice-first personal space to unload raw thoughts and get back clear sum
 ![Groq](https://img.shields.io/badge/Groq-526B57?style=flat-square)
 ![Docker](https://img.shields.io/badge/Docker-526B57?style=flat-square&logo=docker&logoColor=white)
 
-<br />
-
-<!-- Hero screenshot: add docs/screenshots/today.png -->
-<img src="docs/screenshots/today.png" alt="MindDump capture screen" width="720" />
-
 </div>
 
 ---
