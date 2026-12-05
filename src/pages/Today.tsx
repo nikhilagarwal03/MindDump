@@ -230,11 +230,11 @@ function VoiceCapture({
       {/* Unobtrusive privacy & language notes */}
       {!isUnsupported && (
         <div className="flex flex-col items-center gap-0.5 text-center px-2">
-          <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
             Browser speech recognition may use external services to process audio.
           </p>
           {languageOption === 'hinglish' && (
-            <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               Mixed Hindi-English recognition uses en-IN and may be inconsistent.
             </p>
           )}
@@ -311,7 +311,7 @@ function TypedInput({
           'w-full resize-none rounded-lg border border-border',
           'bg-background px-4 py-3.5',
           'text-sm text-ink leading-relaxed',
-          'placeholder:text-muted-foreground/70',
+          'placeholder:text-muted-foreground',
           'outline-none',
           'transition-colors duration-100',
           'focus:border-forest/50 focus:ring-0',
@@ -514,7 +514,7 @@ function RecentDumps({ sessions, onViewAll }: RecentDumpsProps) {
           <p className="text-sm text-muted-foreground">
             Your brain dumps will appear here.
           </p>
-          <p className="mt-1 text-xs text-muted-foreground/70">
+          <p className="mt-1 text-xs text-muted-foreground">
             Capture something above to get started.
           </p>
         </div>

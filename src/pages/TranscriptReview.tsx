@@ -148,7 +148,7 @@ export default function TranscriptReview({
             'w-full resize-none overflow-hidden rounded-xl border border-border',
             'bg-surface px-4 py-3.5 sm:px-5 sm:py-4',
             'text-[15px] text-ink leading-[1.7]',
-            'placeholder:text-muted-foreground/70',
+            'placeholder:text-muted-foreground',
             'shadow-warm-xs outline-none',
             'transition-colors duration-100',
             'focus:border-forest/50 focus:shadow-[0_0_0_3px_oklch(0.459_0.064_145_/_0.1)]',

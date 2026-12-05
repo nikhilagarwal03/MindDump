@@ -194,7 +194,7 @@ export default function Search() {
                 className={cn(
                   'w-full rounded-xl border border-border bg-surface',
                   'py-3.5 pl-11 pr-11',
-                  'text-[15px] text-ink placeholder:text-muted-foreground/70',
+                  'text-[15px] text-ink placeholder:text-muted-foreground',
                   'shadow-warm-xs outline-none',
                   'transition-colors duration-100',
                   'focus:border-forest/50 focus:shadow-[0_0_0_3px_oklch(0.459_0.064_145_/_0.1)]',

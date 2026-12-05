@@ -113,7 +113,7 @@ export default function ClarityResults({
           <p className="text-sm text-muted-foreground leading-relaxed">
             A little more clarity from everything you put down.
             {savedSessionId && (
-              <span className="text-muted-foreground/80"> · Saved in this browser</span>
+              <span className="text-muted-foreground"> · Saved in this browser</span>
             )}
           </p>
         </header>

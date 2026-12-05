@@ -93,7 +93,7 @@
     --md-forest:  oklch(0.459 0.064 145);  /* #526B57 — restrained green accent   */
     --md-sage:    oklch(0.924 0.014 130);  /* #E6E9E1 — subtle green-grey tint    */
     --md-sand:    oklch(0.922 0.015 90);   /* #E9E5DC — warm beige surface        */
-    --md-muted:   oklch(0.573 0.009 109);  /* #85877F — supporting / meta text    */
+    --md-muted:   oklch(0.4992 0.0112 119.8); /* #62645D — accessible supporting text */
     --md-surface: oklch(1 0 0);            /* #FFFFFF — bright surface / cards    */
     --md-border:  oklch(0.864 0.009 93);   /* #D8D5CE — warm gray border          */
 

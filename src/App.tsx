@@ -13,6 +13,11 @@ import {
   getSessionById,
   subscribeSessionsChanged,
 } from './lib/storage/sessionStorage'
+import {
+  hasCompletedOnboarding,
+  markOnboardingCompleted,
+} from './lib/storage/onboardingStorage'
+import { WelcomeModal } from './components/common/WelcomeModal'
 import type { Page }    from './types/navigation'
 import type { LanguageOption } from './lib/language'
 import type { UntangleResult } from './types/ai'
@@ -29,6 +34,15 @@ function PageRenderer() {
   const [savedSessionId, setSavedSessionId] = useState<string | null>(null)
   const [storageWarning, setStorageWarning] = useState<string | null>(null)
   const [languageOption, setLanguageOption] = useState<LanguageOption>('english')
+  const [showWelcome, setShowWelcome] = useState<boolean>(
+    () => !hasCompletedOnboarding(),
+  )
+
+  const handleCompleteWelcome = useCallback(() => {
+    markOnboardingCompleted()
+    setShowWelcome(false)
+    navigate('today')
+  }, [navigate])
 
   /* Clear active savedSessionId if that session is deleted or all data is cleared */
   useEffect(() => {
@@ -120,7 +134,12 @@ function PageRenderer() {
     about:    <About    />,
   }
 
-  return pages[page] ?? pages.today
+  return (
+    <>
+      {pages[page] ?? pages.today}
+      {showWelcome && <WelcomeModal onComplete={handleCompleteWelcome} />}
+    </>
+  )
 }
 
 /* ----------------------------------------------------------------
