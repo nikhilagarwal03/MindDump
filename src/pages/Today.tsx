@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useId } from 'react'
-import { Mic, Pause, Play, Check, X, ArrowRight } from 'lucide-react'
+import { Mic, Square, Play, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { cn } from '../lib/utils'
 import { formatRelativeDate } from '../lib/date'
 import { getSpeechLocale } from '../lib/language'
@@ -10,7 +12,6 @@ import {
 } from '../lib/storage/sessionStorage'
 import { usePage } from '../hooks/usePage'
 import { useSpeechRecognition, joinTranscript } from '../hooks/useSpeechRecognition'
-import type { VoiceStatus } from '../hooks/useSpeechRecognition'
 import { InlineNotice } from '../components/common/InlineNotice'
 import type { SavedSession } from '../types/session'
 
@@ -19,7 +20,7 @@ import type { SavedSession } from '../types/session'
    ================================================================ */
 
 function formatGreetingDate(): string {
-  return new Date().toLocaleDateString('en-IN', {
+  return new Date().toLocaleDateString('en-GB', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -27,457 +28,27 @@ function formatGreetingDate(): string {
   })
 }
 
-/* ================================================================
-   A. Greeting section
-   ================================================================ */
-function GreetingSection() {
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        {formatGreetingDate()}
-      </p>
-      <h1 className="text-2xl font-semibold leading-snug tracking-tight text-ink">
-        What&apos;s taking up space in your head?
-      </h1>
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        Say it as it comes. It doesn&apos;t need to make sense.
-      </p>
-    </div>
-  )
+function formatTimer(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60)
+  const secs = totalSeconds % 60
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
 }
 
-/* ================================================================
-   B. Voice capture controls
-   ================================================================ */
-interface VoiceCaptureProps {
-  status: VoiceStatus
-  languageOption: LanguageOption
-  errorMessage: string | null
-  onStart: () => void
-  onPause: () => void
-  onResume: () => void
-  onFinish: () => void
-  onCancel: () => void
+function isEditableElement(el: Element | null): boolean {
+  if (!el) return false
+  if (el instanceof HTMLElement && el.isContentEditable) return true
+  const tag = el.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
 }
 
-function VoiceCapture({
-  status,
-  languageOption,
-  errorMessage,
-  onStart,
-  onPause,
-  onResume,
-  onFinish,
-  onCancel,
-}: VoiceCaptureProps) {
-  const isUnsupported = status === 'unsupported'
-  const isListening = status === 'listening'
-  const isPaused = status === 'paused'
-  const isError = status === 'error'
-  const isIdleOrUnsupported = status === 'idle' || isUnsupported
-
-  return (
-    <div className="flex flex-col items-center gap-4 py-7 sm:py-9">
-      {/* Primary microphone affordance (idle / unsupported / listening / paused) */}
-      {isIdleOrUnsupported ? (
-        <>
-          <button
-            type="button"
-            onClick={onStart}
-            disabled={isUnsupported}
-            aria-label="Start a voice dump"
-            className={cn(
-              'group relative flex items-center justify-center',
-              'h-16 w-16 rounded-full',
-              'shadow-warm-sm transition-all duration-150',
-              'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',
-              isUnsupported
-                ? 'bg-sage text-muted-foreground cursor-not-allowed opacity-60'
-                : 'bg-forest text-primary-foreground hover:bg-forest/90 hover:shadow-warm-md active:scale-95',
-            )}
-          >
-            <Mic size={26} strokeWidth={1.75} aria-hidden="true" />
-          </button>
-
-          <div className="flex flex-col items-center gap-1 text-center">
-            <p className="text-sm font-medium text-ink">Start a voice dump</p>
-            <p className="text-xs text-muted-foreground">
-              Speak freely. We&apos;ll organize it later.
-            </p>
-          </div>
-        </>
-      ) : (
-        <div className="w-full flex flex-col items-center gap-4">
-          {/* Active / paused / error status indicator */}
-          <div className="flex flex-col items-center gap-2 text-center">
-            <div
-              className={cn(
-                'flex items-center justify-center h-14 w-14 rounded-full border transition-colors duration-150',
-                isListening
-                  ? 'border-forest bg-sage text-forest'
-                  : 'border-border bg-sand/70 text-muted-foreground',
-              )}
-              aria-hidden="true"
-            >
-              <Mic size={22} strokeWidth={1.75} />
-            </div>
-
-            {isListening && (
-              <div className="flex items-center gap-2" role="status" aria-live="polite">
-                <span
-                  className="h-2 w-2 rounded-full bg-forest animate-pulse motion-reduce:animate-none"
-                  aria-hidden="true"
-                />
-                <span className="text-sm font-medium text-ink">
-                  Listening… speak naturally
-                </span>
-              </div>
-            )}
-
-            {isPaused && (
-              <div className="flex flex-col items-center gap-0.5" role="status" aria-live="polite">
-                <span className="text-sm font-medium text-ink">
-                  Voice capture paused
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  Recognition is stopped and your words so far are kept.
-                </span>
-              </div>
-            )}
-
-            {isError && (
-              <span className="text-sm font-medium text-ink">
-                Voice capture paused
-              </span>
-            )}
-          </div>
-
-          {/* Session controls */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            {isListening && (
-              <button
-                type="button"
-                onClick={onPause}
-                className={cn(
-                  'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg',
-                  'border border-border bg-background text-sm font-medium text-ink',
-                  'hover:bg-sage/50 transition-colors duration-100',
-                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                )}
-              >
-                <Pause size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>Pause</span>
-              </button>
-            )}
-
-            {(isPaused || isError) && (
-              <button
-                type="button"
-                onClick={onResume}
-                className={cn(
-                  'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg',
-                  'border border-border bg-background text-sm font-medium text-ink',
-                  'hover:bg-sage/50 transition-colors duration-100',
-                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                )}
-              >
-                <Play size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>{isError ? 'Try again' : 'Resume'}</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={onFinish}
-              className={cn(
-                'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg',
-                'bg-forest text-primary-foreground text-sm font-medium',
-                'hover:bg-forest/90 transition-colors duration-100',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-              )}
-            >
-              <Check size={14} strokeWidth={2} aria-hidden="true" />
-              <span>Finish</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onCancel}
-              className={cn(
-                'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg',
-                'text-sm font-medium text-muted-foreground',
-                'hover:text-ink hover:bg-sage/40 transition-colors duration-100',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-              )}
-            >
-              <X size={14} strokeWidth={1.75} aria-hidden="true" />
-              <span>Cancel</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Error / unsupported message */}
-      {errorMessage && (
-        <div className="w-full pt-1">
-          <InlineNotice
-            message={errorMessage}
-            tone={isUnsupported ? 'neutral' : 'error'}
-          />
-        </div>
-      )}
-
-      {/* Unobtrusive privacy & language notes */}
-      {!isUnsupported && (
-        <div className="flex flex-col items-center gap-0.5 text-center px-2">
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
-            Browser speech recognition may use external services to process audio.
-          </p>
-          {languageOption === 'hinglish' && (
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Mixed Hindi-English recognition uses en-IN and may be inconsistent.
-            </p>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
+const WAVE_BAR_HEIGHTS = [
+  'h-5', 'h-8', 'h-12', 'h-7', 'h-14',
+  'h-10', 'h-16', 'h-9', 'h-14', 'h-11',
+  'h-15', 'h-8', 'h-12', 'h-7', 'h-5',
+]
 
 /* ================================================================
-   C. Typed input area
-   ================================================================ */
-interface TypedInputProps {
-  value: string
-  interimText: string
-  isListening: boolean
-  onChange: (val: string) => void
-  onSubmit: () => void
-  textareaId: string
-}
-
-function TypedInput({
-  value,
-  interimText,
-  isListening,
-  onChange,
-  onSubmit,
-  textareaId,
-}: TypedInputProps) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
-
-  /* Auto-grow the textarea with content, capped at ~40vh without losing scroll position */
-  useEffect(() => {
-    const el = textareaRef.current
-    if (!el) return
-    const maxHeight = window.innerHeight * 0.4
-    const prevScrollTop = el.scrollTop
-    el.style.height = 'auto'
-    const nextHeight = Math.min(el.scrollHeight, maxHeight)
-    el.style.height = `${nextHeight}px`
-    if (el.scrollHeight > maxHeight) {
-      el.scrollTop = prevScrollTop
-    }
-  }, [value])
-
-  function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
-    onChange(e.target.value)
-  }
-
-  /* Submit on Cmd/Ctrl + Enter */
-  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-      e.preventDefault()
-      if (value.trim()) onSubmit()
-    }
-  }
-
-  const isEmpty = !value.trim()
-
-  return (
-    <div className="flex flex-col gap-4">
-      <label htmlFor={textareaId} className="sr-only">
-        Type your thoughts here
-      </label>
-      <textarea
-        id={textareaId}
-        ref={textareaRef}
-        value={value}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        rows={5}
-        placeholder="Start typing whatever's on your mind..."
-        className={cn(
-          'w-full resize-none rounded-lg border border-border',
-          'bg-background px-4 py-3.5',
-          'text-sm text-ink leading-relaxed',
-          'placeholder:text-muted-foreground',
-          'outline-none',
-          'transition-colors duration-100',
-          'focus:border-forest/50 focus:ring-0',
-          'focus:shadow-[0_0_0_3px_oklch(0.459_0.064_145_/_0.1)]',
-          'min-h-[8rem]',
-        )}
-        aria-describedby="textarea-hint"
-        spellCheck
-      />
-
-      {/* Live interim feedback line (kept separate from finalized draft) */}
-      {isListening && interimText && (
-        <p className="text-xs text-muted-foreground italic px-1" aria-live="polite">
-          Hearing: {interimText}
-        </p>
-      )}
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <p
-          id="textarea-hint"
-          className="text-xs text-muted-foreground"
-          aria-live="polite"
-        >
-          {isEmpty ? (
-            <span className="opacity-0 select-none hidden sm:inline" aria-hidden="true">
-              _
-            </span>
-          ) : (
-            <span>{value.length} characters · ⌘ Enter to submit</span>
-          )}
-        </p>
-
-        <button
-          type="button"
-          onClick={onSubmit}
-          disabled={isEmpty}
-          className={cn(
-            'inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2',
-            'rounded-lg px-4 py-2.5',
-            'text-sm font-medium',
-            'transition-all duration-100',
-            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-            isEmpty
-              ? 'bg-sage text-muted-foreground cursor-not-allowed opacity-60'
-              : 'bg-forest text-primary-foreground hover:bg-forest/90 active:scale-[0.98]',
-          )}
-          aria-disabled={isEmpty}
-        >
-          Untangle my thoughts
-          <ArrowRight size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
-        </button>
-      </div>
-    </div>
-  )
-}
-
-/* ================================================================
-   D. Capture surface — wraps voice + divider + typed input
-   ================================================================ */
-interface CaptureSurfaceProps {
-  voiceStatus: VoiceStatus
-  languageOption: LanguageOption
-  voiceError: string | null
-  interimText: string
-  onVoiceStart: () => void
-  onVoicePause: () => void
-  onVoiceResume: () => void
-  onVoiceFinish: () => void
-  onVoiceCancel: () => void
-  typedValue: string
-  onTypedChange: (val: string) => void
-  onTypedSubmit: () => void
-  textareaId: string
-}
-
-function CaptureSurface({
-  voiceStatus,
-  languageOption,
-  voiceError,
-  interimText,
-  onVoiceStart,
-  onVoicePause,
-  onVoiceResume,
-  onVoiceFinish,
-  onVoiceCancel,
-  typedValue,
-  onTypedChange,
-  onTypedSubmit,
-  textareaId,
-}: CaptureSurfaceProps) {
-  return (
-    <div
-      className={cn(
-        'rounded-xl border border-border bg-surface',
-        'shadow-warm-xs',
-        'overflow-hidden',
-      )}
-    >
-      {/* Voice section */}
-      <div className="px-4 sm:px-6 pt-2 pb-0">
-        <VoiceCapture
-          status={voiceStatus}
-          languageOption={languageOption}
-          errorMessage={voiceError}
-          onStart={onVoiceStart}
-          onPause={onVoicePause}
-          onResume={onVoiceResume}
-          onFinish={onVoiceFinish}
-          onCancel={onVoiceCancel}
-        />
-      </div>
-
-      {/* Divider with "or" */}
-      <div className="relative flex items-center gap-3 px-4 sm:px-6 py-1" aria-hidden="true">
-        <div className="flex-1 h-px bg-border" />
-        <span className="text-xs text-muted-foreground font-medium select-none">or</span>
-        <div className="flex-1 h-px bg-border" />
-      </div>
-
-      {/* Typed input section */}
-      <div className="px-4 sm:px-6 pt-5 pb-6 flex flex-col gap-4">
-        <TypedInput
-          value={typedValue}
-          interimText={interimText}
-          isListening={voiceStatus === 'listening'}
-          onChange={onTypedChange}
-          onSubmit={onTypedSubmit}
-          textareaId={textareaId}
-        />
-      </div>
-    </div>
-  )
-}
-
-/* ================================================================
-   E. Single recent dump item
-   ================================================================ */
-function DumpItem({ session }: { session: SavedSession }) {
-  const thoughtCount = session.categories.reduce(
-    (sum, category) => sum + category.items.length,
-    0,
-  )
-
-  return (
-    <article className="flex flex-col gap-1.5 py-4 border-b border-border last:border-b-0">
-      <p className="text-sm font-medium text-ink leading-snug line-clamp-2">
-        {session.summary}
-      </p>
-
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span>{formatRelativeDate(session.createdAt)}</span>
-        {thoughtCount > 0 && (
-          <>
-            <span className="text-muted-foreground/40" aria-hidden="true">·</span>
-            <span>
-              {thoughtCount} thought{thoughtCount !== 1 ? 's' : ''}
-            </span>
-          </>
-        )}
-      </div>
-    </article>
-  )
-}
-
-/* ================================================================
-   F. Recent dumps section
+   Recent dumps — right column card (stacked below < 1024px)
    ================================================================ */
 interface RecentDumpsProps {
   sessions: SavedSession[]
@@ -486,46 +57,52 @@ interface RecentDumpsProps {
 
 function RecentDumps({ sessions, onViewAll }: RecentDumpsProps) {
   return (
-    <section aria-labelledby="recent-heading" className="flex flex-col gap-4">
-      {/* Section header */}
-      <div className="flex items-center justify-between">
+    <section
+      aria-labelledby="recent-heading"
+      className="rounded-[24px] bg-card p-6 shadow-[var(--shadow-faint)]"
+    >
+      <div className="mb-4 flex items-center justify-between">
         <h2
           id="recent-heading"
-          className="text-xs font-semibold tracking-wide uppercase text-muted-foreground"
+          className="text-[15px] font-semibold text-[var(--ink)]"
         >
           Recent dumps
         </h2>
         <button
           type="button"
           onClick={onViewAll}
-          className={cn(
-            'px-2 py-1 -mr-2 rounded-md text-xs font-medium text-forest',
-            'hover:text-forest/80 hover:bg-sage/40 transition-colors duration-100',
-            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-          )}
+          className="text-sm text-[var(--muted)] transition-colors duration-150 hover:text-[var(--ink)]"
         >
           View all
         </button>
       </div>
 
-      {/* Entries or empty state */}
       {sessions.length === 0 ? (
-        <div className="py-8 text-center">
-          <p className="text-sm text-muted-foreground">
-            Your brain dumps will appear here.
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Capture something above to get started.
-          </p>
-        </div>
+        <p className="border-t border-[var(--line)] pt-4 text-sm text-[var(--muted)]">
+          Nothing here yet. Your first dump will show up here.
+        </p>
       ) : (
-        <div className="rounded-xl border border-border bg-surface divide-y-0 overflow-hidden">
-          <div className="px-5">
-            {sessions.map((session) => (
-              <DumpItem key={session.id} session={session} />
-            ))}
-          </div>
-        </div>
+        <ul
+          role="list"
+          className="border-t border-[var(--line)] divide-y divide-[var(--line)] list-none p-0 m-0"
+        >
+          {sessions.map((session) => (
+            <li key={session.id}>
+              <button
+                type="button"
+                onClick={onViewAll}
+                className="w-full rounded-[14px] px-2.5 py-3 text-left transition-colors duration-150 hover:bg-[var(--ink)]/[0.03]"
+              >
+                <span className="block font-mono text-xs text-[var(--muted)]">
+                  {formatRelativeDate(session.createdAt)}
+                </span>
+                <span className="mt-1 block truncate text-[15px] text-[var(--ink)]">
+                  {session.summary}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   )
@@ -543,6 +120,11 @@ interface TodayProps {
 export default function Today({ draft, onDraftChange, languageOption }: TodayProps) {
   const { navigate } = usePage()
   const textareaId = useId()
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  const [isTypingOpen, setIsTypingOpen] = useState(false)
+  const [isFieldFocused, setIsFieldFocused] = useState(false)
+  const [elapsedSeconds, setElapsedSeconds] = useState(0)
 
   const {
     status: voiceStatus,
@@ -560,15 +142,83 @@ export default function Today({ draft, onDraftChange, languageOption }: TodayPro
     lang: getSpeechLocale(languageOption),
   })
 
-  /* Display finalized draft + live interim speech together */
   const displayValue = interimText ? joinTranscript(draft, interimText) : draft
+  const isUnsupported = voiceStatus === 'unsupported'
+  const isListening = voiceStatus === 'listening'
+  const isPaused = voiceStatus === 'paused'
+  const isError = voiceStatus === 'error'
+  const isVoiceActive = isListening || isPaused || isError
+  const hasText = Boolean(displayValue.trim())
+  const showComposer = hasText || isVoiceActive || isTypingOpen
+
+  /* Recording timer driven purely by existing voiceStatus */
+  useEffect(() => {
+    if (!isListening) return
+    const timer = window.setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1)
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [isListening])
+
+  const handleMicToggle = useCallback(() => {
+    if (isUnsupported) return
+    if (isListening) {
+      finishVoice()
+      setElapsedSeconds(0)
+      return
+    }
+    if (isPaused || isError) {
+      resumeVoice()
+      return
+    }
+    setElapsedSeconds(0)
+    startVoice()
+  }, [finishVoice, isError, isListening, isPaused, isUnsupported, resumeVoice, startVoice])
+
+  /* Track focus on editable fields so Space shortcut never fires while typing */
+  useEffect(() => {
+    function syncFocus() {
+      setIsFieldFocused(isEditableElement(document.activeElement))
+    }
+    document.addEventListener('focusin', syncFocus)
+    document.addEventListener('focusout', syncFocus)
+    return () => {
+      document.removeEventListener('focusin', syncFocus)
+      document.removeEventListener('focusout', syncFocus)
+    }
+  }, [])
+
+  /* Space shortcut to start/stop recording when no text field is focused */
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.code !== 'Space' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) {
+        return
+      }
+      if (isEditableElement(document.activeElement)) return
+      const activeTag = document.activeElement?.tagName
+      if (activeTag === 'BUTTON' || activeTag === 'A') return
+      e.preventDefault()
+      handleMicToggle()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handleMicToggle])
+
+  /* Auto-grow textarea and auto-scroll while streaming live transcript */
+  useEffect(() => {
+    const el = textareaRef.current
+    if (!el || !showComposer) return
+    el.style.height = 'auto'
+    const nextHeight = Math.min(Math.max(el.scrollHeight, 140), 320)
+    el.style.height = `${nextHeight}px`
+    if (isListening) {
+      el.scrollTop = el.scrollHeight
+    }
+  }, [displayValue, isListening, showComposer])
 
   const handleTextareaChange = useCallback(
     (nextValue: string) => {
       if (interimText) {
-        // If the user edited earlier in the draft while interim speech is
-        // appended at the end, strip the interim suffix so it won't be
-        // duplicated when the speech engine finalizes it.
         if (nextValue.endsWith(interimText)) {
           const withoutInterim = nextValue.slice(0, nextValue.length - interimText.length)
           onDraftChange(
@@ -585,7 +235,6 @@ export default function Today({ draft, onDraftChange, languageOption }: TodayPro
     [clearInterim, draft, interimText, onDraftChange],
   )
 
-  /* Text submission: stop any active voice session and move to Transcript Review */
   const handleTypedSubmit = useCallback(() => {
     if (!displayValue.trim()) return
     if (interimText) {
@@ -594,46 +243,339 @@ export default function Today({ draft, onDraftChange, languageOption }: TodayPro
     if (voiceStatus === 'listening' || voiceStatus === 'paused') {
       finishVoice()
     }
+    setElapsedSeconds(0)
     navigate('review')
   }, [displayValue, finishVoice, interimText, navigate, onDraftChange, voiceStatus])
 
+  const handleOpenTyping = useCallback(() => {
+    setIsTypingOpen(true)
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus()
+    })
+  }, [])
+
+  const handleBackToVoice = useCallback(() => {
+    setIsTypingOpen(false)
+  }, [])
+
+  const handleClear = useCallback(() => {
+    if (isVoiceActive) {
+      cancelVoice()
+    }
+    setElapsedSeconds(0)
+    onDraftChange('')
+    setIsTypingOpen(false)
+  }, [cancelVoice, isVoiceActive, onDraftChange])
+
   const [recentSessions, setRecentSessions] = useState<SavedSession[]>(() =>
-    getAllSessions().sessions.slice(0, 3),
+    getAllSessions().sessions.slice(0, 5),
   )
 
   useEffect(() => {
     return subscribeSessionsChanged(() => {
-      setRecentSessions(getAllSessions().sessions.slice(0, 3))
+      setRecentSessions(getAllSessions().sessions.slice(0, 5))
     })
   }, [])
 
+  const micAriaLabel = isListening ? 'Stop voice dump' : 'Start a voice dump'
+  const statusAnnouncement = isListening
+    ? 'Listening. Tap to stop.'
+    : isPaused
+      ? 'Voice capture paused.'
+      : isError
+        ? 'Voice capture paused due to an error.'
+        : 'Ready to record.'
+
+  const hasRecentDumps = recentSessions.length > 0
+
   return (
-    <div className="flex flex-col gap-10">
-      {/* A. Greeting */}
-      <GreetingSection />
+    <div
+      className={cn(
+        'grid min-h-full grid-cols-1 gap-6 items-stretch',
+        hasRecentDumps && 'lg:grid-cols-[minmax(0,1fr)_320px]',
+      )}
+    >
+      {/* Main card: voice-first mic hero */}
+      <section
+        aria-label="Thought capture"
+        className="flex min-h-full flex-col items-center justify-center rounded-[28px] bg-card px-6 py-8 sm:px-10 sm:py-14 [@media(max-height:760px)]:py-8 text-center shadow-[var(--shadow-faint)]"
+      >
+        <p className="font-mono text-[13px] text-[var(--muted)]">
+          {formatGreetingDate()}
+        </p>
 
-      {/* B. Capture surface */}
-      <CaptureSurface
-        voiceStatus={voiceStatus}
-        languageOption={languageOption}
-        voiceError={voiceError}
-        interimText={interimText}
-        onVoiceStart={startVoice}
-        onVoicePause={pauseVoice}
-        onVoiceResume={resumeVoice}
-        onVoiceFinish={finishVoice}
-        onVoiceCancel={cancelVoice}
-        typedValue={displayValue}
-        onTypedChange={handleTextareaChange}
-        onTypedSubmit={handleTypedSubmit}
-        textareaId={textareaId}
-      />
+        <h1 className="mt-4 max-w-[16ch] text-balance text-[34px] sm:text-[42px] lg:text-[48px] font-[520] leading-[1.08] tracking-[-0.03em] text-[var(--ink)]">
+          What&apos;s taking up space in your head?
+        </h1>
 
-      {/* C. Recent dumps */}
-      <RecentDumps
-        sessions={recentSessions}
-        onViewAll={() => navigate('history')}
-      />
+        <p className="mt-4 max-w-[44ch] text-base sm:text-[17px] leading-[1.6] text-[var(--muted)]">
+          Say it as it comes. It doesn&apos;t need to make sense.
+        </p>
+
+        {/* Hero Mic Stage */}
+        <div className="mt-12 [@media(max-height:760px)]:mt-7 flex flex-col items-center">
+          <div className="relative flex h-[200px] w-[200px] items-center justify-center">
+            {/* Waveform bars behind the mic while recording */}
+            {isListening && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-[-28px] flex items-center justify-center gap-1.5"
+              >
+                {WAVE_BAR_HEIGHTS.map((heightClass, idx) => (
+                  <span
+                    key={idx}
+                    style={{ animationDelay: `${idx * 75}ms` }}
+                    className={cn(
+                      'w-[3px] rounded-full bg-[var(--mic)]/60 mic-wave-bar mic-wave-bar-animate motion-reduce:hidden',
+                      heightClass,
+                    )}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Outer ring (200px) — 7% mic tinted over --card */}
+            <span
+              aria-hidden="true"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--mic) 7%, var(--card))',
+              }}
+              className={cn(
+                'pointer-events-none absolute h-[200px] w-[200px] rounded-full',
+                isListening && 'mic-ring-animate mic-ring-animate-delayed',
+              )}
+            />
+
+            {/* Inner ring (164px) — 14% mic tinted over --card */}
+            <span
+              aria-hidden="true"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--mic) 14%, var(--card))',
+              }}
+              className={cn(
+                'pointer-events-none absolute h-[164px] w-[164px] rounded-full',
+                isListening && 'mic-ring-animate',
+              )}
+            />
+
+            {/* 112px Hero Mic Button */}
+            <button
+              type="button"
+              onClick={handleMicToggle}
+              disabled={isUnsupported}
+              aria-label={micAriaLabel}
+              aria-pressed={isListening}
+              className={cn(
+                'relative z-10 flex h-28 w-28 items-center justify-center rounded-full bg-[var(--mic)] text-[#FFFEFB]',
+                'transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98]',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mic)] focus-visible:ring-offset-[3px] focus-visible:ring-offset-card',
+                'disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:scale-100',
+              )}
+            >
+              {isListening ? (
+                <span className="relative flex items-center justify-center">
+                  <Square size={32} fill="currentColor" aria-hidden="true" />
+                  <span
+                    aria-hidden="true"
+                    className="hidden motion-reduce:block absolute h-2.5 w-2.5 rounded-full bg-[var(--mic)]"
+                  />
+                </span>
+              ) : isPaused || isError ? (
+                <Play size={36} className="ml-1" aria-hidden="true" />
+              ) : (
+                <Mic size={40} strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          {/* Live screen reader status */}
+          <span className="sr-only" role="status" aria-live="polite">
+            {statusAnnouncement}
+          </span>
+
+          {/* Mono timer when recording or paused */}
+          {(isListening || isPaused) && (
+            <p className="mt-3 font-mono text-sm tabular-nums text-[var(--ink)]">
+              <span className="hidden motion-reduce:inline">Recording · </span>
+              {formatTimer(elapsedSeconds)}
+            </p>
+          )}
+
+          {/* Caption */}
+          <p className="mt-8 [@media(max-height:760px)]:mt-5 text-[15px] font-medium text-[var(--ink)]">
+            {isListening
+              ? 'Listening… tap to stop'
+              : isPaused || isError
+                ? 'Paused — tap to resume'
+                : 'Tap to start talking'}
+          </p>
+
+          {/* Pause / Cancel quick controls when voice is active */}
+          {isVoiceActive && (
+            <div className="mt-2.5 flex items-center gap-2">
+              {isListening && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={pauseVoice}
+                  className="text-[var(--muted)] hover:text-[var(--ink)]"
+                >
+                  Pause
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  cancelVoice()
+                  setElapsedSeconds(0)
+                }}
+                className="text-[var(--muted)] hover:text-[var(--ink)]"
+              >
+                <X size={14} aria-hidden="true" />
+                <span>Cancel</span>
+              </Button>
+            </div>
+          )}
+
+          {/* Space shortcut hint — >= 1024px fine-pointer devices only, hidden when a text field is focused */}
+          {!isFieldFocused && !isUnsupported && (
+            <p className="fine-pointer-desktop mt-2.5 items-center gap-1.5 text-xs text-[var(--muted)]">
+              <kbd className="rounded-full bg-[var(--inset)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--ink)]">
+                Space
+              </kbd>
+              <span>to start or stop</span>
+            </p>
+          )}
+
+          {/* Secondary path toggle */}
+          {!showComposer ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleOpenTyping}
+              className="mt-6 [@media(max-height:760px)]:mt-4 h-9 rounded-full px-4 text-[14px] font-normal text-[var(--ink)]/70 hover:bg-[var(--ink)]/5 hover:text-[var(--ink)]"
+            >
+              or type instead
+            </Button>
+          ) : (
+            !hasText &&
+            !isVoiceActive && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={handleBackToVoice}
+                className="mt-6 [@media(max-height:760px)]:mt-4 h-9 rounded-full px-4 text-[14px] font-normal text-[var(--ink)]/70 hover:bg-[var(--ink)]/5 hover:text-[var(--ink)]"
+              >
+                Back to voice
+              </Button>
+            )
+          )}
+
+          {/* Privacy note — shown ONLY while recording / paused / error */}
+          {isVoiceActive && !isUnsupported && (
+            <p className="mt-4 max-w-[44ch] text-[13px] text-[var(--muted)]">
+              Browser speech recognition may use external services to process audio.
+            </p>
+          )}
+
+          {isVoiceActive && languageOption === 'hinglish' && !isUnsupported && (
+            <p className="mt-1.5 text-xs text-[var(--muted)]">
+              Mixed Hindi-English recognition uses en-IN and may be inconsistent.
+            </p>
+          )}
+
+          {voiceError && (
+            <div className="mt-4 w-full max-w-[560px] text-left">
+              <InlineNotice
+                message={voiceError}
+                tone={isUnsupported ? 'neutral' : 'error'}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Transcript / Typing Inset Card */}
+        {showComposer && (
+          <div className="mt-8 w-full max-w-[560px] rounded-[20px] bg-[var(--inset)] p-5 text-left transition-all duration-200">
+            <label htmlFor={textareaId} className="sr-only">
+              Type or edit your thoughts
+            </label>
+
+            <Textarea
+              id={textareaId}
+              ref={textareaRef}
+              value={displayValue}
+              onChange={(e) => handleTextareaChange(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                  e.preventDefault()
+                  if (hasText) handleTypedSubmit()
+                }
+              }}
+              placeholder="Say it as it comes…"
+              spellCheck
+              aria-describedby="composer-helper"
+              className="min-h-[140px] max-h-[320px] w-full resize-none overflow-y-auto rounded-none border-0 bg-transparent p-0 text-[18px] leading-[1.7] text-[var(--ink)] shadow-none placeholder:text-[var(--muted)]/75 focus-visible:border-0 focus-visible:ring-0"
+            />
+
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-3">
+                <p id="composer-helper" className="text-[13px] text-[var(--muted)]">
+                  Your words stay unedited until you review them.
+                </p>
+                {hasText && (
+                  <button
+                    type="button"
+                    onClick={handleClear}
+                    className="text-[13px] text-[var(--muted)] underline-offset-4 hover:text-[var(--ink)] hover:underline"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                <Button
+                  type="button"
+                  onClick={handleTypedSubmit}
+                  disabled={!hasText}
+                  aria-disabled={!hasText}
+                  className={cn(
+                    'order-1 sm:order-2 h-11 w-full sm:w-auto rounded-full px-6 font-medium',
+                    hasText
+                      ? 'bg-[var(--ink)] text-[#FFFEFB] hover:bg-[#2E251D]'
+                      : 'bg-[var(--ink)]/30 text-[#FFFEFB] opacity-100 cursor-not-allowed hover:bg-[var(--ink)]/30',
+                  )}
+                >
+                  Untangle my thoughts
+                </Button>
+
+                {hasText && !isListening && !isUnsupported && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={handleMicToggle}
+                    className="order-2 sm:order-1 h-11 w-full sm:w-auto rounded-full bg-card px-5 text-[var(--ink)] hover:bg-card/80"
+                  >
+                    Keep recording
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Right column: Recent dumps (only shown when at least one session exists) */}
+      {hasRecentDumps && (
+        <RecentDumps
+          sessions={recentSessions}
+          onViewAll={() => navigate('history')}
+        />
+      )}
     </div>
   )
 }

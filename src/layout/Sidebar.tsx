@@ -1,18 +1,23 @@
-import { useEffect, useRef } from 'react'
 import {
-  BookOpen,
+  PenLine,
   Clock,
   Search,
   Settings,
   Info,
-  X,
 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { cn } from '../lib/utils'
 import { usePage } from '../hooks/usePage'
 import type { Page } from '../types/navigation'
 
 /* ----------------------------------------------------------------
-   Navigation items
+   Navigation items — icon-only floating pill rail (desktop/tablet)
+   and bottom floating pill bar (mobile)
    ---------------------------------------------------------------- */
 interface NavEntry {
   page: Page
@@ -21,234 +26,131 @@ interface NavEntry {
 }
 
 const PRIMARY_NAV: NavEntry[] = [
-  { page: 'today',   label: 'Today',   Icon: BookOpen },
-  { page: 'history', label: 'History', Icon: Clock    },
-  { page: 'search',  label: 'Search',  Icon: Search   },
+  { page: 'today',   label: 'Today',   Icon: PenLine },
+  { page: 'history', label: 'History', Icon: Clock   },
+  { page: 'search',  label: 'Search',  Icon: Search  },
 ]
 
-const BOTTOM_NAV: NavEntry[] = [
+const SECONDARY_NAV: NavEntry[] = [
   { page: 'settings', label: 'Settings',       Icon: Settings },
   { page: 'about',    label: 'About MindDump', Icon: Info     },
 ]
 
-/* ----------------------------------------------------------------
-   NavItem — single sidebar link
-   ---------------------------------------------------------------- */
-interface NavItemProps {
+const ALL_NAV: NavEntry[] = [...PRIMARY_NAV, ...SECONDARY_NAV]
+
+interface RailButtonProps {
   entry: NavEntry
   isActive: boolean
   onClick: () => void
+  withTooltip?: boolean
 }
 
-function NavItem({ entry, isActive, onClick }: NavItemProps) {
+function RailButton({ entry, isActive, onClick, withTooltip = false }: RailButtonProps) {
   const { Icon, label } = entry
-  return (
-    <button
+
+  const button = (
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-lg"
       onClick={onClick}
+      aria-label={label}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-        // base
-        'group flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 lg:py-2 text-sm font-medium',
-        'transition-colors duration-100',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-        // states
+        'h-11 w-11 rounded-full transition-all duration-150 hover:scale-110 active:scale-95',
         isActive
-          ? 'bg-sage/70 text-ink'
-          : 'text-muted-foreground hover:bg-sage/40 hover:text-ink',
+          ? 'bg-[var(--ink)] text-[#FFFEFB] hover:bg-[var(--ink)] hover:text-[#FFFEFB]'
+          : 'text-[var(--muted)] hover:bg-foreground/5 hover:text-[var(--ink)]',
       )}
     >
-      <Icon
-        size={16}
-        strokeWidth={isActive ? 2 : 1.75}
-        className={cn(
-          'shrink-0 transition-colors duration-100',
-          isActive ? 'text-forest' : 'text-muted-foreground group-hover:text-ink',
-        )}
-        aria-hidden="true"
-      />
-      <span className="truncate">{label}</span>
-      {/* Active indicator — a subtle left-side bar handled via border */}
-      {isActive && (
-        <span
-          className="ml-auto h-1.5 w-1.5 rounded-full bg-forest shrink-0"
-          aria-hidden="true"
-        />
-      )}
-    </button>
+      <Icon size={20} strokeWidth={1.85} aria-hidden="true" />
+    </Button>
+  )
+
+  if (!withTooltip) return button
+
+  return (
+    <Tooltip>
+      <TooltipTrigger render={button} />
+      <TooltipContent side="right">{label}</TooltipContent>
+    </Tooltip>
   )
 }
 
-/* ----------------------------------------------------------------
-   SidebarContent — shared between desktop fixed and mobile drawer
-   ---------------------------------------------------------------- */
-interface SidebarContentProps {
-  onNavigate?: () => void  // called after a nav item click on mobile
-}
-
-function SidebarContent({ onNavigate }: SidebarContentProps) {
+export function Sidebar() {
   const { page, navigate } = usePage()
 
-  function handleNav(target: Page) {
-    navigate(target)
-    onNavigate?.()
-  }
-
   return (
-    <div className="flex h-full flex-col">
-      {/* Brand */}
-      <div className="px-5 pt-6 pb-5 mb-3 border-b border-border bg-paper/40 select-none">
-        <div className="flex items-center gap-3">
+    <>
+      {/* Desktop & tablet: left column with top logo + vertically centered pill rail */}
+      <aside
+        aria-label="Primary navigation"
+        className="hidden md:flex w-16 flex-col items-center shrink-0"
+      >
+        <button
+          type="button"
+          onClick={() => navigate('today')}
+          aria-label="MindDump — go to Today"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 hover:scale-105 active:scale-95"
+        >
           <img
             src="/favicon.svg"
             alt=""
             aria-hidden="true"
-            className="h-8 w-8 shrink-0"
+            className="h-8 w-8"
           />
-          <div className="min-w-0">
-            <p className="text-[17px] font-semibold tracking-tight text-ink leading-none">
-              MindDump
-            </p>
-            <p className="mt-1 text-[11px] text-muted-foreground leading-snug">
-              Clarity for an overcrowded mind
-            </p>
-          </div>
-        </div>
-      </div>
+        </button>
 
-      {/* Primary nav */}
-      <nav aria-label="Main navigation" className="flex-1 px-3">
-        <ul role="list" className="flex flex-col gap-0.5">
-          {PRIMARY_NAV.map((entry) => (
+        <div className="flex flex-1 items-center justify-center">
+          <nav className="flex w-16 flex-col items-center gap-2 rounded-full bg-card p-2 shadow-[var(--shadow-faint)]">
+            <ul role="list" className="flex flex-col items-center gap-2 list-none p-0 m-0">
+              {PRIMARY_NAV.map((entry) => (
+                <li key={entry.page}>
+                  <RailButton
+                    entry={entry}
+                    isActive={page === entry.page}
+                    onClick={() => navigate(entry.page)}
+                    withTooltip
+                  />
+                </li>
+              ))}
+            </ul>
+
+            <div className="my-0.5 h-px w-6 bg-[var(--line)]" aria-hidden="true" />
+
+            <ul role="list" className="flex flex-col items-center gap-2 list-none p-0 m-0">
+              {SECONDARY_NAV.map((entry) => (
+                <li key={entry.page}>
+                  <RailButton
+                    entry={entry}
+                    isActive={page === entry.page}
+                    onClick={() => navigate(entry.page)}
+                    withTooltip
+                  />
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </aside>
+
+      {/* Mobile: bottom floating pill nav bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 mb-[env(safe-area-inset-bottom)] rounded-full bg-card p-1.5 shadow-[0_4px_20px_rgba(31,24,18,0.08)]"
+      >
+        <ul role="list" className="flex items-center gap-1.5 list-none p-0 m-0">
+          {ALL_NAV.map((entry) => (
             <li key={entry.page}>
-              <NavItem
+              <RailButton
                 entry={entry}
                 isActive={page === entry.page}
-                onClick={() => handleNav(entry.page)}
+                onClick={() => navigate(entry.page)}
               />
             </li>
           ))}
         </ul>
       </nav>
-
-      {/* Bottom nav */}
-      <div className="px-3 pb-5">
-        {/* Divider */}
-        <div className="mb-2 h-px bg-border" aria-hidden="true" />
-        <nav aria-label="Application navigation">
-          <ul role="list" className="flex flex-col gap-0.5">
-            {BOTTOM_NAV.map((entry) => (
-              <li key={entry.page}>
-                <NavItem
-                  entry={entry}
-                  isActive={page === entry.page}
-                  onClick={() => handleNav(entry.page)}
-                />
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-    </div>
-  )
-}
-
-/* ----------------------------------------------------------------
-   Sidebar — desktop fixed + mobile drawer
-   ---------------------------------------------------------------- */
-export interface SidebarProps {
-  mobileOpen: boolean
-  onMobileClose: () => void
-}
-
-export function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
-  const overlayRef = useRef<HTMLDivElement>(null)
-  const drawerRef = useRef<HTMLDivElement>(null)
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
-
-  // Move focus into drawer when opened and close on Escape
-  useEffect(() => {
-    if (!mobileOpen) return
-    closeButtonRef.current?.focus()
-    function handleKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onMobileClose()
-    }
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [mobileOpen, onMobileClose])
-
-  // Lock body scroll when drawer is open
-  useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
-    return () => { document.body.style.overflow = '' }
-  }, [mobileOpen])
-
-  return (
-    <>
-      {/* ---- Desktop sidebar (always visible ≥ lg) ---- */}
-      <aside
-        className={cn(
-          'hidden lg:flex lg:flex-col lg:w-[240px] lg:shrink-0',
-          'h-screen sticky top-0 overflow-y-auto',
-          'border-r border-border',
-          // Sand surface for subtle visual depth vs paper content area
-          'bg-sand',
-        )}
-        aria-label="Sidebar"
-      >
-        <SidebarContent />
-      </aside>
-
-      {/* ---- Mobile drawer ---- */}
-      {/* Backdrop */}
-      <div
-        ref={overlayRef}
-        onClick={onMobileClose}
-        aria-hidden="true"
-        className={cn(
-          'fixed inset-0 z-40 bg-ink/25',
-          'lg:hidden transition-opacity duration-200',
-          mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
-        )}
-      />
-
-      {/* Drawer panel */}
-      <div
-        ref={drawerRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Navigation menu"
-        className={cn(
-          'fixed inset-y-0 left-0 z-50 w-[240px]',
-          'lg:hidden flex flex-col',
-          'bg-sand border-r border-border shadow-warm-md',
-          'transition-transform duration-200 ease-in-out',
-          mobileOpen ? 'translate-x-0' : '-translate-x-full',
-        )}
-      >
-        {/* Close button */}
-        <button
-          ref={closeButtonRef}
-          type="button"
-          onClick={onMobileClose}
-          aria-label="Close navigation menu"
-          className={cn(
-            'absolute top-4 right-4 p-1.5 rounded-md',
-            'text-muted-foreground hover:text-ink hover:bg-sage/50',
-            'transition-colors duration-100',
-            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-          )}
-        >
-          <X size={16} aria-hidden="true" />
-        </button>
-
-        <SidebarContent onNavigate={onMobileClose} />
-      </div>
     </>
   )
 }
-

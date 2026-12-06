@@ -1,66 +1,58 @@
-import { Menu } from 'lucide-react'
-import { cn } from '../lib/utils'
+import { useEffect } from 'react'
 import { usePage } from '../hooks/usePage'
 
 /* ----------------------------------------------------------------
-   Header — visible on mobile only.
-   On desktop the sidebar brand already provides context.
+   Header — mobile top bar (< md) + global Ctrl/Cmd+K shortcut.
+   On desktop/tablet (md+), the logo lives at the top of the left
+   rail column so page content uses the full shell height.
    ---------------------------------------------------------------- */
 
-/** Human-readable page titles shown in the mobile header */
-const PAGE_TITLES: Record<string, string> = {
-  today:    'Today',
-  review:   'Review',
-  results:  'Clarity Results',
-  history:  'History',
-  search:   'Search',
-  settings: 'Settings',
-  about:    'About MindDump',
+function formatShortDate(): string {
+  return new Date().toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  })
 }
 
-interface HeaderProps {
-  onMenuOpen: () => void
-}
+export function Header() {
+  const { page, navigate } = usePage()
 
-export function Header({ onMenuOpen }: HeaderProps) {
-  const { page } = usePage()
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        navigate('search')
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [navigate])
 
   return (
-    <header
-      className={cn(
-        'lg:hidden',
-        'flex items-center gap-3 px-4 h-14',
-        'border-b border-border bg-sand shrink-0',
-      )}
-    >
-      {/* Hamburger */}
+    <header className="flex md:hidden items-center justify-between gap-4 shrink-0">
       <button
         type="button"
-        onClick={onMenuOpen}
-        aria-label="Open navigation menu"
-        className={cn(
-          'p-2 -ml-1 rounded-md',
-          'text-muted-foreground hover:text-ink hover:bg-sage/50',
-          'transition-colors duration-100',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-        )}
+        onClick={() => navigate('today')}
+        aria-label="MindDump — go to Today"
+        className="flex items-center gap-2.5 rounded-full py-1 pr-2 transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
       >
-        <Menu size={18} aria-hidden="true" />
-      </button>
-
-      {/* Current page title + compact brand mark */}
-      <div className="flex flex-1 items-center justify-between min-w-0">
-        <span className="text-sm font-medium text-ink tracking-tight truncate">
-          {PAGE_TITLES[page] ?? page}
-        </span>
         <img
           src="/favicon.svg"
           alt=""
           aria-hidden="true"
-          className="h-6 w-6 shrink-0"
+          className="h-8 w-8 shrink-0"
         />
-      </div>
+        <span className="text-[16px] font-semibold tracking-tight text-[var(--ink)]">
+          MindDump
+        </span>
+      </button>
+
+      {page !== 'today' && (
+        <span className="inline-flex h-8 items-center rounded-full bg-card px-3.5 font-mono text-xs text-[var(--muted)] shadow-[var(--shadow-faint)]">
+          {formatShortDate()}
+        </span>
+      )}
     </header>
   )
 }
-

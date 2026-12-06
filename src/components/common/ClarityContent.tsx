@@ -27,12 +27,12 @@ export function ClarityContent({ result }: ClarityContentProps) {
         <section aria-labelledby="summary-heading" className="flex flex-col gap-3">
           <h2
             id="summary-heading"
-            className="text-xs font-semibold tracking-wider uppercase text-muted-foreground"
+            className="px-1 font-mono text-[13px] text-[var(--muted)]"
           >
             The big picture
           </h2>
-          <div className="rounded-xl border border-border bg-surface px-5 py-4 sm:px-6 sm:py-5 shadow-warm-xs">
-            <p className="text-[16px] font-medium text-ink leading-relaxed">
+          <div className="rounded-[24px] bg-card px-6 py-5 shadow-[var(--shadow-faint)]">
+            <p className="text-[16px] font-medium text-[var(--ink)] leading-relaxed">
               {result.summary}
             </p>
           </div>
@@ -41,31 +41,31 @@ export function ClarityContent({ result }: ClarityContentProps) {
 
       {/* Organized thoughts — dynamic categories */}
       {nonEmptyCategories.length > 0 && (
-        <section aria-labelledby="thoughts-heading" className="flex flex-col gap-4">
+        <section aria-labelledby="thoughts-heading" className="flex flex-col gap-3">
           <h2
             id="thoughts-heading"
-            className="text-xs font-semibold tracking-wider uppercase text-muted-foreground"
+            className="px-1 font-mono text-[13px] text-[var(--muted)]"
           >
             Things you mentioned
           </h2>
 
-          <div className="rounded-xl border border-border bg-surface divide-y divide-border">
+          <div className="rounded-[24px] bg-card shadow-[var(--shadow-faint)] divide-y divide-[var(--line)]">
             {nonEmptyCategories.map((category, groupIndex) => (
               <div
                 key={`${category.type}-${groupIndex}`}
-                className="px-5 py-4 sm:px-6 flex flex-col gap-2.5"
+                className="px-6 py-5 flex flex-col gap-2.5"
               >
-                <h3 className="text-xs font-semibold tracking-wide uppercase text-forest">
+                <h3 className="font-mono text-xs font-medium text-[var(--muted)]">
                   {category.title}
                 </h3>
                 <ul className="flex flex-col gap-1.5 list-none p-0 m-0">
                   {category.items.map((item, idx) => (
                     <li
                       key={`${category.type}-${groupIndex}-${idx}`}
-                      className="flex items-start gap-2.5 text-[15px] text-ink leading-relaxed"
+                      className="flex items-start gap-2.5 text-[15px] text-[var(--ink)] leading-relaxed"
                     >
                       <span
-                        className="mt-2.5 h-1 w-1 rounded-full bg-muted-foreground/60 shrink-0"
+                        className="mt-2.5 h-1.5 w-1.5 rounded-full bg-[var(--muted)]/60 shrink-0"
                         aria-hidden="true"
                       />
                       <span>{item}</span>
@@ -83,21 +83,21 @@ export function ClarityContent({ result }: ClarityContentProps) {
         <section aria-labelledby="focus-heading" className="flex flex-col gap-3">
           <h2
             id="focus-heading"
-            className="text-xs font-semibold tracking-wider uppercase text-muted-foreground"
+            className="px-1 font-mono text-[13px] text-[var(--muted)]"
           >
             A place to start
           </h2>
 
-          <div className="rounded-xl border border-border bg-sage/50 px-5 py-4 sm:px-6 sm:py-5 flex flex-col gap-2.5">
+          <div className="rounded-[24px] bg-card px-6 py-5 shadow-[var(--shadow-faint)] flex flex-col gap-2.5">
             {focusItems.map((item, idx) => (
               <div key={idx} className="flex items-start gap-2.5">
                 {focusItems.length > 1 && (
                   <span
-                    className="mt-2 h-1.5 w-1.5 rounded-full bg-forest shrink-0"
+                    className="mt-2.5 h-1.5 w-1.5 rounded-full bg-[var(--ink)] shrink-0"
                     aria-hidden="true"
                   />
                 )}
-                <p className="text-[15px] font-medium text-ink leading-relaxed">
+                <p className="text-[15px] font-medium text-[var(--ink)] leading-relaxed">
                   {item}
                 </p>
               </div>
@@ -107,16 +107,16 @@ export function ClarityContent({ result }: ClarityContentProps) {
       )}
 
       {/* Original dump — exact originalText preserved, collapsible */}
-      <section aria-labelledby="original-dump-heading" className="pt-4 border-t border-border">
+      <section aria-labelledby="original-dump-heading" className="pt-4 border-t border-[var(--line)]">
         <button
           type="button"
           onClick={() => setOriginalExpanded((prev) => !prev)}
           aria-expanded={originalExpanded}
           className={cn(
-            'flex w-full items-center justify-between py-2 text-left rounded-md',
-            'text-xs font-semibold tracking-wider uppercase text-muted-foreground',
-            'hover:text-ink transition-colors duration-100',
-            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+            'flex w-full items-center justify-between px-1 py-2 text-left rounded-full',
+            'font-mono text-[13px] text-[var(--muted)]',
+            'hover:text-[var(--ink)] transition-colors duration-150',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
           )}
         >
           <span id="original-dump-heading">Your original dump</span>
@@ -128,8 +128,8 @@ export function ClarityContent({ result }: ClarityContentProps) {
         </button>
 
         {originalExpanded && (
-          <div className="mt-3 rounded-xl border border-border bg-background px-5 py-4">
-            <p className="text-sm text-ink/90 leading-relaxed whitespace-pre-wrap break-words">
+          <div className="mt-3 rounded-[20px] bg-card px-6 py-5 shadow-[var(--shadow-faint)]">
+            <p className="text-sm text-[var(--ink)] leading-relaxed whitespace-pre-wrap break-words">
               {result.originalText}
             </p>
           </div>

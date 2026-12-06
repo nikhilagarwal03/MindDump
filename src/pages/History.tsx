@@ -15,12 +15,12 @@ import { InlineNotice } from '../components/common/InlineNotice'
    ================================================================ */
 function HistoryEmptyState({ onGoToToday }: { onGoToToday: () => void }) {
   return (
-    <div className="rounded-xl border border-border bg-surface px-6 py-14 text-center flex flex-col items-center gap-3">
+    <div className="rounded-[24px] bg-card px-6 py-14 text-center shadow-[var(--shadow-faint)] flex flex-col items-center gap-4">
       <div className="flex flex-col gap-1.5">
-        <p className="text-base font-medium text-ink">
+        <p className="text-base font-medium text-[var(--ink)]">
           Nothing here just yet.
         </p>
-        <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">
+        <p className="text-sm text-[var(--muted)] max-w-sm leading-relaxed">
           Your thoughts will find their way here when you save your first dump.
         </p>
       </div>
@@ -28,10 +28,10 @@ function HistoryEmptyState({ onGoToToday }: { onGoToToday: () => void }) {
         type="button"
         onClick={onGoToToday}
         className={cn(
-          'mt-1 px-4 py-2 rounded-lg text-sm font-medium',
-          'bg-forest text-primary-foreground hover:bg-forest/90',
-          'transition-colors duration-100',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          'mt-1 h-11 px-6 rounded-full text-sm font-medium',
+          'bg-[var(--ink)] text-[#FFFEFB] hover:bg-[#2E251D]',
+          'transition-colors duration-150',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
         )}
       >
         Go to Today
@@ -93,16 +93,16 @@ export default function History() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       {/* Header */}
-      <header className="flex flex-col gap-2">
-        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+      <header className="flex flex-col gap-2 px-1">
+        <p className="font-mono text-[13px] text-[var(--muted)]">
           Your thoughts, over time
         </p>
-        <h1 className="text-2xl font-semibold leading-snug tracking-tight text-ink">
+        <h1 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.03em] text-[var(--ink)]">
           Your mind, revisited.
         </h1>
-        <p className="text-sm text-muted-foreground leading-relaxed">
+        <p className="text-[15px] text-[var(--muted)] leading-relaxed">
           Everything you&apos;ve taken a moment to get out of your head.
         </p>
       </header>
@@ -113,10 +113,13 @@ export default function History() {
       {sessions.length === 0 ? (
         <HistoryEmptyState onGoToToday={() => navigate('today')} />
       ) : (
-        <section aria-label="Saved brain dumps">
+        <section
+          aria-label="Saved brain dumps"
+          className="rounded-[24px] bg-card p-3 sm:p-4 shadow-[var(--shadow-faint)]"
+        >
           <ul
             role="list"
-            className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden list-none p-0 m-0"
+            className="divide-y divide-[var(--line)] list-none p-0 m-0"
           >
             {sessions.map((session) => {
               const previewText = session.originalText
@@ -129,25 +132,25 @@ export default function History() {
                     type="button"
                     onClick={() => handleOpenSession(session.id)}
                     className={cn(
-                      'group w-full text-left px-4 py-4 sm:px-5',
+                      'group w-full text-left px-4 py-4 rounded-[14px]',
                       'flex items-start justify-between gap-4',
-                      'hover:bg-sage/30 transition-colors duration-100',
-                      'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                      'hover:bg-[var(--ink)]/[0.03] transition-colors duration-150',
+                      'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--mic)]',
                     )}
                   >
                     <div className="min-w-0 flex-1 flex flex-col gap-1.5">
                       {/* Date/time */}
-                      <span className="text-xs text-muted-foreground">
+                      <span className="font-mono text-xs text-[var(--muted)]">
                         {formatRelativeDate(session.createdAt)}
                       </span>
 
                       {/* AI summary */}
-                      <p className="text-[15px] font-medium text-ink leading-snug line-clamp-2 group-hover:text-forest transition-colors duration-100">
+                      <p className="text-[15px] font-medium text-[var(--ink)] leading-snug line-clamp-2">
                         {session.summary}
                       </p>
 
                       {/* Short transcript preview */}
-                      <p className="text-sm text-muted-foreground truncate">
+                      <p className="text-sm text-[var(--muted)] truncate">
                         {previewText}
                       </p>
                     </div>
@@ -155,7 +158,7 @@ export default function History() {
                     <ChevronRight
                       size={16}
                       strokeWidth={1.75}
-                      className="shrink-0 mt-1 text-muted-foreground/40 group-hover:text-forest transition-colors duration-100"
+                      className="shrink-0 mt-1 text-[var(--muted)]/50 group-hover:text-[var(--ink)] transition-colors duration-150"
                       aria-hidden="true"
                     />
                   </button>

@@ -1,21 +1,13 @@
-import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 
 /* ----------------------------------------------------------------
-   AppLayout — the application shell.
-
-   Structure:
-   ┌──────────────┬────────────────────────────────┐
-   │              │  [mobile header]                │
-   │   Sidebar    │  Main content                   │
-   │  (240px)     │  (fills remaining space)        │
-   │              │                                 │
-   └──────────────┴────────────────────────────────┘
-
-   On mobile (< lg), the sidebar is hidden; a header with a
-   hamburger button opens it as a drawer overlay.
+   AppLayout — fixed-viewport layered floating shell
+   Canvas (#FAF6EF) -> locked Shell (#F1EBDF, radius 36px) ->
+   Left column (Logo + centered Rail on md+) | Full-height scrollable main
+   Footer sits on the Canvas outside the Shell rectangle.
    ---------------------------------------------------------------- */
 
 interface AppLayoutProps {
@@ -23,51 +15,43 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      {/* Sidebar — sticky on desktop, drawer on mobile */}
-      <Sidebar
-        mobileOpen={mobileMenuOpen}
-        onMobileClose={() => setMobileMenuOpen(false)}
-      />
+    <TooltipProvider>
+      <div className="flex h-dvh flex-col gap-2.5 overflow-hidden bg-[var(--canvas)] px-3 pt-3 pb-2 md:px-6 md:pt-5 md:pb-3 text-[var(--ink)]">
+        <div className="mx-auto flex w-full max-w-[1400px] flex-1 min-h-0 flex-col md:flex-row gap-4 md:gap-6 overflow-hidden rounded-[36px] bg-[var(--shell)] p-4 sm:p-6">
+          {/* Mobile top bar (< md) */}
+          <Header />
 
-      {/* Right side: header (mobile) + scrollable content */}
-      <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
-        {/* Mobile-only header with hamburger */}
-        <Header onMenuOpen={() => setMobileMenuOpen(true)} />
+          {/* Desktop/tablet left column (Logo + centered Rail) & mobile bottom bar */}
+          <Sidebar />
 
-        {/* Main content region */}
-        <main
-          id="main-content"
-          className="flex-1 overflow-y-auto"
-        >
-          {/* Constrain, center, and pad content */}
-          <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col px-4 py-8 sm:px-6 sm:py-10 md:py-12 lg:px-10">
-            <div className="flex-1">{children}</div>
+          {/* Full-height scrollable inner content */}
+          <main
+            id="main-content"
+            className="shell-scroll flex flex-1 flex-col min-w-0 min-h-0 overflow-y-auto pr-1.5 pb-20 md:pb-1"
+          >
+            <div className="flex-1 min-w-0">{children}</div>
+          </main>
+        </div>
 
-            <footer className="mt-14 pt-4 border-t border-border flex flex-col gap-1">
-              <p className="text-xs text-muted-foreground">
-                Made as an experiment in building something meaningful.
-              </p>
-              <p className="text-xs text-ink/80 font-medium">
-                Designed &amp; developed by{' '}
-                <a
-                  href="https://nikhilagarwalportfolio.vercel.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-forest hover:underline underline-offset-4"
-                >
-                  Nikhil Agarwal
-                </a>
-                .
-              </p>
-            </footer>
-          </div>
-        </main>
+        <footer className="mx-auto hidden md:flex w-full max-w-[1400px] items-center justify-between px-4 shrink-0">
+          <p className="text-xs text-[var(--muted)]">
+            Made as an experiment in building something meaningful.
+          </p>
+          <p className="text-xs text-[var(--muted)]">
+            Designed &amp; developed by{' '}
+            <a
+              href="https://nikhilagarwalportfolio.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[var(--ink)] hover:underline underline-offset-4"
+            >
+              Nikhil Agarwal
+            </a>
+            .
+          </p>
+        </footer>
       </div>
-    </div>
+    </TooltipProvider>
   )
 }
-

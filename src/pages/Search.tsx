@@ -43,7 +43,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
   return (
     <>
       {before}
-      <mark className="bg-sage text-ink rounded-[2px] px-0.5 font-medium">
+      <mark className="bg-[var(--inset)] text-[var(--ink)] rounded px-1 font-medium">
         {match}
       </mark>
       {after}
@@ -63,6 +63,10 @@ export default function Search() {
   const [{ sessions, warning }, setLoadState] = useState(() => getAllSessions())
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     return subscribeSessionsChanged(() => {
@@ -128,30 +132,29 @@ export default function Search() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       {/* Header */}
-      <header className="flex flex-col gap-2">
-        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+      <header className="flex flex-col gap-2 px-1">
+        <p className="font-mono text-[13px] text-[var(--muted)]">
           Find a thought
         </p>
-        <h1 className="text-2xl font-semibold leading-snug tracking-tight text-ink">
+        <h1 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.03em] text-[var(--ink)]">
           What are you looking for?
         </h1>
-        <p className="text-sm text-muted-foreground leading-relaxed">
+        <p className="text-[15px] text-[var(--muted)] leading-relaxed">
           Search across the things you&apos;ve thought about.
         </p>
       </header>
 
       {warning && <InlineNotice tone="neutral" message={warning} />}
 
-      {/* Search input (only shown when there are saved sessions, or always? Showing when sessions exist, and a dedicated empty state when none exist) */}
       {sessions.length === 0 ? (
-        <div className="rounded-xl border border-border bg-surface px-6 py-14 text-center flex flex-col items-center gap-3">
+        <div className="rounded-[24px] bg-card px-6 py-14 text-center shadow-[var(--shadow-faint)] flex flex-col items-center gap-4">
           <div className="flex flex-col gap-1.5">
-            <p className="text-base font-medium text-ink">
+            <p className="text-base font-medium text-[var(--ink)]">
               Nothing saved yet.
             </p>
-            <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">
+            <p className="text-sm text-[var(--muted)] max-w-sm leading-relaxed">
               Once you untangle and save a brain dump, you&apos;ll be able to search across everything here.
             </p>
           </div>
@@ -159,10 +162,10 @@ export default function Search() {
             type="button"
             onClick={() => navigate('today')}
             className={cn(
-              'mt-1 px-4 py-2 rounded-lg text-sm font-medium',
-              'bg-forest text-primary-foreground hover:bg-forest/90',
-              'transition-colors duration-100',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              'mt-1 h-11 px-6 rounded-full text-sm font-medium',
+              'bg-[var(--ink)] text-[#FFFEFB] hover:bg-[#2E251D]',
+              'transition-colors duration-150',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
             )}
           >
             Go to Today
@@ -176,10 +179,10 @@ export default function Search() {
                 Search saved brain dumps
               </label>
               <SearchIcon
-                size={17}
+                size={18}
                 strokeWidth={1.75}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]"
               />
               <input
                 id={inputId}
@@ -192,12 +195,12 @@ export default function Search() {
                 autoComplete="off"
                 spellCheck={false}
                 className={cn(
-                  'w-full rounded-xl border border-border bg-surface',
-                  'py-3.5 pl-11 pr-11',
-                  'text-[15px] text-ink placeholder:text-muted-foreground',
-                  'shadow-warm-xs outline-none',
-                  'transition-colors duration-100',
-                  'focus:border-forest/50 focus:shadow-[0_0_0_3px_oklch(0.459_0.064_145_/_0.1)]',
+                  'h-12 w-full rounded-full bg-card',
+                  'pl-11 pr-11',
+                  'text-[15px] text-[var(--ink)] placeholder:text-[var(--muted)]',
+                  'shadow-[var(--shadow-faint)] outline-none border-0',
+                  'transition-shadow duration-150',
+                  'focus:ring-2 focus:ring-[var(--mic)]',
                 )}
               />
               {query.length > 0 && (
@@ -207,9 +210,9 @@ export default function Search() {
                   aria-label="Clear search query"
                   className={cn(
                     'absolute right-3 top-1/2 -translate-y-1/2',
-                    'p-1.5 rounded-md text-muted-foreground',
-                    'hover:text-ink hover:bg-sage/50 transition-colors duration-100',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                    'p-1.5 rounded-full text-[var(--muted)]',
+                    'hover:text-[var(--ink)] hover:bg-foreground/5 transition-colors duration-150',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
                   )}
                 >
                   <X size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -220,11 +223,11 @@ export default function Search() {
 
           {/* States: Empty query | No matches | Matching results */}
           {!hasQuery ? (
-            <div className="rounded-xl border border-border bg-surface/60 px-6 py-12 text-center flex flex-col items-center gap-1.5">
-              <p className="text-base font-medium text-ink">
+            <div className="rounded-[24px] bg-card px-6 py-12 text-center shadow-[var(--shadow-faint)] flex flex-col items-center gap-1.5">
+              <p className="text-base font-medium text-[var(--ink)]">
                 Your thoughts are waiting here.
               </p>
-              <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">
+              <p className="text-sm text-[var(--muted)] max-w-sm leading-relaxed">
                 Search by a word, phrase, or something you remember mentioning.
               </p>
             </div>
@@ -232,71 +235,73 @@ export default function Search() {
             <div
               role="status"
               aria-live="polite"
-              className="rounded-xl border border-border bg-surface px-6 py-12 text-center flex flex-col items-center gap-1.5"
+              className="rounded-[24px] bg-card px-6 py-12 text-center shadow-[var(--shadow-faint)] flex flex-col items-center gap-1.5"
             >
-              <p className="text-base font-medium text-ink">
+              <p className="text-base font-medium text-[var(--ink)]">
                 No thoughts found.
               </p>
-              <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">
+              <p className="text-sm text-[var(--muted)] max-w-sm leading-relaxed">
                 Try another word or phrase. It doesn&apos;t have to be exact.
               </p>
             </div>
           ) : (
             <section aria-label="Search results" className="flex flex-col gap-3">
               {/* Subtle result count */}
-              <p className="text-xs text-muted-foreground px-1" aria-live="polite">
+              <p className="font-mono text-xs text-[var(--muted)] px-1" aria-live="polite">
                 {results.length} {results.length === 1 ? 'result' : 'results'}
               </p>
 
-              <ul
-                role="list"
-                className="rounded-xl border border-border bg-surface divide-y divide-border overflow-hidden list-none p-0 m-0"
-              >
-                {results.map(({ session, preview, matchSource }) => (
-                  <li key={session.id}>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenSession(session.id)}
-                      className={cn(
-                        'group w-full text-left px-4 py-4 sm:px-5',
-                        'flex items-start justify-between gap-4',
-                        'hover:bg-sage/30 transition-colors duration-100',
-                        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                      )}
-                    >
-                      <div className="min-w-0 flex-1 flex flex-col gap-1.5">
-                        {/* Date/time + match context */}
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                          <span>{formatRelativeDate(session.createdAt)}</span>
-                          <span className="text-muted-foreground/40" aria-hidden="true">
-                            ·
-                          </span>
-                          <span>{MATCH_CONTEXT_LABELS[matchSource]}</span>
+              <div className="rounded-[24px] bg-card p-3 sm:p-4 shadow-[var(--shadow-faint)]">
+                <ul
+                  role="list"
+                  className="divide-y divide-[var(--line)] list-none p-0 m-0"
+                >
+                  {results.map(({ session, preview, matchSource }) => (
+                    <li key={session.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenSession(session.id)}
+                        className={cn(
+                          'group w-full text-left px-4 py-4 rounded-[14px]',
+                          'flex items-start justify-between gap-4',
+                          'hover:bg-[var(--ink)]/[0.03] transition-colors duration-150',
+                          'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--mic)]',
+                        )}
+                      >
+                        <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+                          {/* Date/time + match context */}
+                          <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--muted)]">
+                            <span>{formatRelativeDate(session.createdAt)}</span>
+                            <span className="opacity-40" aria-hidden="true">
+                              ·
+                            </span>
+                            <span>{MATCH_CONTEXT_LABELS[matchSource]}</span>
+                          </div>
+
+                          {/* AI Summary */}
+                          <p className="text-[15px] font-medium text-[var(--ink)] leading-snug line-clamp-2">
+                            <HighlightMatch text={session.summary} query={query} />
+                          </p>
+
+                          {/* Relevant preview / excerpt */}
+                          {preview && (
+                            <p className="text-sm text-[var(--muted)] line-clamp-2 leading-relaxed break-words">
+                              <HighlightMatch text={preview} query={query} />
+                            </p>
+                          )}
                         </div>
 
-                        {/* AI Summary */}
-                        <p className="text-[15px] font-medium text-ink leading-snug line-clamp-2 group-hover:text-forest transition-colors duration-100">
-                          <HighlightMatch text={session.summary} query={query} />
-                        </p>
-
-                        {/* Relevant preview / excerpt */}
-                        {preview && (
-                          <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed break-words">
-                            <HighlightMatch text={preview} query={query} />
-                          </p>
-                        )}
-                      </div>
-
-                      <ChevronRight
-                        size={16}
-                        strokeWidth={1.75}
-                        className="shrink-0 mt-1 text-muted-foreground/40 group-hover:text-forest transition-colors duration-100"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                        <ChevronRight
+                          size={16}
+                          strokeWidth={1.75}
+                          className="shrink-0 mt-1 text-[var(--muted)]/50 group-hover:text-[var(--ink)] transition-colors duration-150"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </section>
           )}
         </>

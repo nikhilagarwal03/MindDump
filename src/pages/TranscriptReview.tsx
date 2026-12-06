@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useId } from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { InlineNotice } from '../components/common/InlineNotice'
 import { ProcessingState } from '../components/common/ProcessingState'
@@ -100,11 +100,11 @@ export default function TranscriptReview({
           onClick={onBack}
           disabled={isProcessing}
           className={cn(
-            'inline-flex items-center gap-1.5 -ml-1.5 px-1.5 py-1 rounded-md',
-            'text-sm font-medium text-muted-foreground',
-            'hover:text-ink hover:bg-sage/40',
-            'transition-colors duration-100',
-            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+            'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full',
+            'bg-card text-sm font-medium text-[var(--muted)] shadow-[var(--shadow-faint)]',
+            'hover:text-[var(--ink)] hover:bg-card/90',
+            'transition-colors duration-150',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
           )}
         >
           <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -113,14 +113,14 @@ export default function TranscriptReview({
       </div>
 
       {/* Heading */}
-      <header className="flex flex-col gap-2">
-        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+      <header className="flex flex-col gap-2 px-1">
+        <p className="font-mono text-[13px] text-[var(--muted)]">
           Review your thoughts
         </p>
-        <h1 className="text-2xl font-semibold leading-snug tracking-tight text-ink">
+        <h1 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.03em] text-[var(--ink)]">
           Anything to add or change?
         </h1>
-        <p className="text-sm text-muted-foreground leading-relaxed">
+        <p className="text-[15px] text-[var(--muted)] leading-relaxed">
           Give it a quick read. Make sure we&apos;ve got it right.
         </p>
       </header>
@@ -131,34 +131,33 @@ export default function TranscriptReview({
           Transcript
         </label>
 
-        <textarea
-          id={textareaId}
-          ref={textareaRef}
-          value={transcript}
-          disabled={isProcessing}
-          onChange={(e) => {
-            onTranscriptChange(e.target.value)
-            if (confirmingDiscard) setConfirmingDiscard(false)
-            if (errorMessage) setErrorMessage(null)
-          }}
-          rows={8}
-          placeholder="Your thoughts will appear here..."
-          spellCheck
-          className={cn(
-            'w-full resize-none overflow-hidden rounded-xl border border-border',
-            'bg-surface px-4 py-3.5 sm:px-5 sm:py-4',
-            'text-[15px] text-ink leading-[1.7]',
-            'placeholder:text-muted-foreground',
-            'shadow-warm-xs outline-none',
-            'transition-colors duration-100',
-            'focus:border-forest/50 focus:shadow-[0_0_0_3px_oklch(0.459_0.064_145_/_0.1)]',
-            'min-h-[14rem]',
-          )}
-        />
+        <div className="rounded-[24px] bg-card p-5 sm:p-6 shadow-[var(--shadow-faint)]">
+          <textarea
+            id={textareaId}
+            ref={textareaRef}
+            value={transcript}
+            disabled={isProcessing}
+            onChange={(e) => {
+              onTranscriptChange(e.target.value)
+              if (confirmingDiscard) setConfirmingDiscard(false)
+              if (errorMessage) setErrorMessage(null)
+            }}
+            rows={8}
+            placeholder="Your thoughts will appear here..."
+            spellCheck
+            className={cn(
+              'w-full resize-none overflow-hidden border-0 bg-transparent p-0',
+              'text-[18px] text-[var(--ink)] leading-[1.7]',
+              'placeholder:text-[var(--muted)]/75',
+              'outline-none focus:ring-0',
+              'min-h-[14rem]',
+            )}
+          />
+        </div>
 
         {/* Subtle informational word count */}
         <div className="flex items-center justify-between px-1">
-          <span className="text-xs text-muted-foreground">
+          <span className="font-mono text-xs text-[var(--muted)]">
             {wordCount} {wordCount === 1 ? 'word' : 'words'}
           </span>
         </div>
@@ -192,14 +191,14 @@ export default function TranscriptReview({
       )}
 
       {/* Action bar */}
-      <div className="flex flex-col gap-4 pt-2 border-t border-border">
+      <div className="flex flex-col gap-4 pt-4 border-t border-[var(--line)]">
         {confirmingDiscard ? (
           <div
             role="alertdialog"
             aria-label="Confirm discard"
-            className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border border-border bg-sand/60 px-4 py-3"
+            className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-[20px] bg-card px-5 py-4 shadow-[var(--shadow-faint)]"
           >
-            <p className="text-sm text-ink">
+            <p className="text-sm text-[var(--ink)]">
               Discard this draft? Your current text will be cleared.
             </p>
             <div className="flex items-center gap-2 shrink-0">
@@ -207,10 +206,10 @@ export default function TranscriptReview({
                 type="button"
                 onClick={() => setConfirmingDiscard(false)}
                 className={cn(
-                  'px-3 py-1.5 rounded-md text-sm font-medium text-ink',
-                  'border border-border bg-surface hover:bg-sage/50',
-                  'transition-colors duration-100',
-                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  'px-4 py-2 rounded-full text-sm font-medium text-[var(--ink)]',
+                  'bg-[var(--inset)] hover:bg-foreground/10',
+                  'transition-colors duration-150',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
                 )}
               >
                 Keep editing
@@ -219,10 +218,10 @@ export default function TranscriptReview({
                 type="button"
                 onClick={onDiscard}
                 className={cn(
-                  'px-3 py-1.5 rounded-md text-sm font-medium',
-                  'bg-destructive text-primary-foreground hover:bg-destructive/90',
-                  'transition-colors duration-100',
-                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  'px-4 py-2 rounded-full text-sm font-medium',
+                  'bg-destructive text-[#FFFEFB] hover:bg-destructive/90',
+                  'transition-colors duration-150',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
                 )}
               >
                 Yes, discard
@@ -238,10 +237,10 @@ export default function TranscriptReview({
               onClick={() => setConfirmingDiscard(true)}
               className={cn(
                 'inline-flex items-center justify-center',
-                'px-3.5 py-2.5 rounded-lg text-sm font-medium',
-                'text-muted-foreground hover:text-ink hover:bg-sage/40',
-                'transition-colors duration-100',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                'px-5 h-11 rounded-full text-sm font-medium',
+                'text-[var(--muted)] hover:text-[var(--ink)] hover:bg-foreground/5',
+                'transition-colors duration-150',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
               )}
             >
               Discard
@@ -254,19 +253,16 @@ export default function TranscriptReview({
               disabled={isEmpty || isProcessing}
               aria-disabled={isEmpty || isProcessing}
               className={cn(
-                'inline-flex items-center justify-center gap-2',
-                'rounded-lg px-5 py-2.5 text-sm font-medium',
-                'transition-all duration-100',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                'inline-flex items-center justify-center',
+                'rounded-full h-11 px-6 text-sm font-medium',
+                'transition-all duration-150',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
                 isEmpty || isProcessing
-                  ? 'bg-sage text-muted-foreground cursor-not-allowed opacity-60'
-                  : 'bg-forest text-primary-foreground hover:bg-forest/90 active:scale-[0.98]',
+                  ? 'bg-[var(--ink)]/30 text-[#FFFEFB] cursor-not-allowed'
+                  : 'bg-[var(--ink)] text-[#FFFEFB] hover:bg-[#2E251D] active:scale-[0.98]',
               )}
             >
               <span>{isProcessing ? 'Untangling…' : 'Untangle my thoughts'}</span>
-              {!isProcessing && (
-                <ArrowRight size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
-              )}
             </button>
           </div>
         )}

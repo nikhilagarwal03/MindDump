@@ -26,17 +26,17 @@ export default function ClarityResults({
 }: ClarityResultsProps) {
   if (!result) {
     return (
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-6">
         <div>
           <button
             type="button"
             onClick={onBackToReview}
             className={cn(
-              'inline-flex items-center gap-1.5 -ml-1.5 px-1.5 py-1 rounded-md',
-              'text-sm font-medium text-muted-foreground',
-              'hover:text-ink hover:bg-sage/40',
-              'transition-colors duration-100',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full',
+              'bg-card text-sm font-medium text-[var(--muted)] shadow-[var(--shadow-faint)]',
+              'hover:text-[var(--ink)] hover:bg-card/90',
+              'transition-colors duration-150',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
             )}
           >
             <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -44,11 +44,11 @@ export default function ClarityResults({
           </button>
         </div>
 
-        <div className="rounded-xl border border-border bg-surface px-6 py-12 text-center flex flex-col items-center gap-3">
-          <p className="text-base font-medium text-ink">
+        <div className="rounded-[24px] bg-card px-6 py-12 text-center shadow-[var(--shadow-faint)] flex flex-col items-center gap-3">
+          <p className="text-base font-medium text-[var(--ink)]">
             No organized results yet.
           </p>
-          <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">
+          <p className="text-sm text-[var(--muted)] max-w-sm leading-relaxed">
             Untangle a brain dump from Today or Transcript Review to see your organized thoughts here.
           </p>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
@@ -56,10 +56,10 @@ export default function ClarityResults({
               type="button"
               onClick={onBackToReview}
               className={cn(
-                'px-4 py-2 rounded-lg border border-border bg-background',
-                'text-sm font-medium text-ink hover:bg-sage/50',
-                'transition-colors duration-100',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                'h-11 px-5 rounded-full bg-[var(--inset)]',
+                'text-sm font-medium text-[var(--ink)] hover:bg-foreground/10',
+                'transition-colors duration-150',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
               )}
             >
               Back to transcript
@@ -68,10 +68,10 @@ export default function ClarityResults({
               type="button"
               onClick={onBackToToday}
               className={cn(
-                'px-4 py-2 rounded-lg bg-forest text-primary-foreground',
-                'text-sm font-medium hover:bg-forest/90',
-                'transition-colors duration-100',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                'h-11 px-6 rounded-full bg-[var(--ink)] text-[#FFFEFB]',
+                'text-sm font-medium hover:bg-[#2E251D]',
+                'transition-colors duration-150',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
               )}
             >
               Go to Today
@@ -91,11 +91,11 @@ export default function ClarityResults({
             type="button"
             onClick={onBackToReview}
             className={cn(
-              'inline-flex items-center gap-1.5 -ml-1.5 px-1.5 py-1 rounded-md',
-              'text-sm font-medium text-muted-foreground',
-              'hover:text-ink hover:bg-sage/40',
-              'transition-colors duration-100',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full',
+              'bg-card text-sm font-medium text-[var(--muted)] shadow-[var(--shadow-faint)]',
+              'hover:text-[var(--ink)] hover:bg-card/90',
+              'transition-colors duration-150',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
             )}
           >
             <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -103,17 +103,17 @@ export default function ClarityResults({
           </button>
         </div>
 
-        <header className="flex flex-col gap-2">
-          <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+        <header className="flex flex-col gap-2 px-1">
+          <p className="font-mono text-[13px] text-[var(--muted)]">
             Your thoughts, untangled
           </p>
-          <h1 className="text-2xl font-semibold leading-snug tracking-tight text-ink">
+          <h1 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.03em] text-[var(--ink)]">
             Here&apos;s what&apos;s on your mind.
           </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <p className="text-[15px] text-[var(--muted)] leading-relaxed">
             A little more clarity from everything you put down.
             {savedSessionId && (
-              <span className="text-muted-foreground"> · Saved in this browser</span>
+              <span className="text-[var(--muted)]"> · Saved in this browser</span>
             )}
           </p>
         </header>
