@@ -74,14 +74,18 @@ function PageRenderer() {
         )
       }
 
+      setDraftTranscript('')
       navigate('results')
     },
     [navigate],
   )
 
   const handleBackToReview = useCallback(() => {
+    if (!draftTranscript && clarityResult?.originalText) {
+      setDraftTranscript(clarityResult.originalText)
+    }
     navigate('review')
-  }, [navigate])
+  }, [clarityResult, draftTranscript, navigate])
 
   const handleDiscardDraft = useCallback(() => {
     setDraftTranscript('')

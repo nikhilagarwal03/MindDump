@@ -86,7 +86,7 @@ export default function ClarityResults({
     <div className="flex flex-col gap-10">
       {/* Header & Back navigation */}
       <div className="flex flex-col gap-6">
-        <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={onBackToReview}
@@ -100,6 +100,20 @@ export default function ClarityResults({
           >
             <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
             <span>Back to transcript</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onBackToToday}
+            className={cn(
+              'inline-flex items-center justify-center h-10 px-5 rounded-full',
+              'bg-[var(--ink)] text-[#FFFEFB] text-sm font-medium',
+              'hover:bg-[#2E251D] active:scale-[0.98]',
+              'transition-all duration-150',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
+            )}
+          >
+            Record new thoughts
           </button>
         </div>
 
@@ -125,6 +139,22 @@ export default function ClarityResults({
 
       {/* Shared organized content */}
       <ClarityContent result={result} />
+
+      <div className="flex justify-end pt-2">
+        <button
+          type="button"
+          onClick={onBackToToday}
+          className={cn(
+            'inline-flex items-center justify-center h-11 px-6 rounded-full',
+            'bg-[var(--ink)] text-[#FFFEFB] text-sm font-medium',
+            'hover:bg-[#2E251D] active:scale-[0.98]',
+            'transition-all duration-150',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mic)]',
+          )}
+        >
+          Record new thoughts
+        </button>
+      </div>
     </div>
   )
 }

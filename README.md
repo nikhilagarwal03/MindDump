@@ -11,12 +11,12 @@ A calm, voice-first personal space to unload raw thoughts and get back clear sum
 
 [**▶ Try the Live Demo**](https://minddumpai.vercel.app) &nbsp;·&nbsp; [GitHub](https://github.com/nikhilagarwal03/MindDump) &nbsp;·&nbsp; [Run Locally](#-run-it-locally)
 
-![React](https://img.shields.io/badge/React-252923?style=flat-square&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-252923?style=flat-square&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-252923?style=flat-square&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-252923?style=flat-square&logo=tailwindcss&logoColor=white)
-![Groq](https://img.shields.io/badge/Groq-526B57?style=flat-square)
-![Docker](https://img.shields.io/badge/Docker-526B57?style=flat-square&logo=docker&logoColor=white)
+![React](https://img.shields.io/badge/React-1F1812?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-1F1812?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-1F1812?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-1F1812?style=flat-square&logo=tailwindcss&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-2F5A42?style=flat-square)
+![Docker](https://img.shields.io/badge/Docker-2F5A42?style=flat-square&logo=docker&logoColor=white)
 
 </div>
 
@@ -85,9 +85,13 @@ Nothing invented. Nothing forced into a task. Just *your* thoughts, laid out cle
 
 ---
 
-## 📸 Screenshot
+## 🎬 Demo & screenshot
 
-![Today / Capture](public/today.jpg)
+<video src="public/brag.mp4" controls width="100%"></video>
+
+> [Watch the product demo video](public/brag.mp4)
+
+![MindDump — Today / Capture](public/screenshot_website.png)
 
 ---
 
@@ -95,8 +99,8 @@ Nothing invented. Nothing forced into a task. Just *your* thoughts, laid out cle
 
 | | Feature | What it does |
 | :-: | :--- | :--- |
-| 🎙️ | **Voice + text capture** | Speak with browser speech recognition, type directly, or mix both in one draft. |
-| ✏️ | **Transcript review** | Edit, pause, resume, or discard your raw dump *before* anything is sent for organization. |
+| 🎙️ | **Voice-first capture** | Tap the mic (or press `Space` on desktop) to speak freely with live waveform feedback, or choose **or type instead** anytime. |
+| ✏️ | **Transcript review** | Edit, clear, or keep recording before anything is sent for organization, then start fresh with **Record new thoughts**. |
 | 🧠 | **Grounded AI organization** | A faithful summary, flexible categories, and up to 3 optional focus points, with no invented details. |
 | 🗃️ | **Local session history** | Completed sessions are saved automatically in your browser, newest first. |
 | 🔎 | **Instant keyword search** | Client-side search across summaries, categories, thoughts, focus items, and original transcripts. |
@@ -123,7 +127,7 @@ MindDump is built around a few simple beliefs:
 | Layer | Choice |
 | :--- | :--- |
 | Frontend | React + TypeScript + Vite |
-| Styling | Tailwind CSS |
+| Styling | Tailwind CSS + shadcn/ui (`Geist` & `Geist Mono`) |
 | AI | Groq API (`openai/gpt-oss-120b` by default) |
 | Voice | Browser Speech Recognition (Web Speech API) |
 | Storage | `LocalStorage` (`minddump.sessions.v1`) |

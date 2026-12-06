@@ -13,6 +13,7 @@ import {
 import { usePage } from '../hooks/usePage'
 import { useSpeechRecognition, joinTranscript } from '../hooks/useSpeechRecognition'
 import { InlineNotice } from '../components/common/InlineNotice'
+import { DEMO_TRANSCRIPT, isDevDemoActive } from '../lib/devDemo'
 import type { SavedSession } from '../types/session'
 
 /* ================================================================
@@ -125,6 +126,8 @@ export default function Today({ draft, onDraftChange, languageOption }: TodayPro
   const [isTypingOpen, setIsTypingOpen] = useState(false)
   const [isFieldFocused, setIsFieldFocused] = useState(false)
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
+  const isDemoMode = import.meta.env.DEV && isDevDemoActive()
+  const [demoRecording, setDemoRecording] = useState(false)
 
   const {
     status: voiceStatus,
@@ -143,13 +146,29 @@ export default function Today({ draft, onDraftChange, languageOption }: TodayPro
   })
 
   const displayValue = interimText ? joinTranscript(draft, interimText) : draft
-  const isUnsupported = voiceStatus === 'unsupported'
-  const isListening = voiceStatus === 'listening'
-  const isPaused = voiceStatus === 'paused'
-  const isError = voiceStatus === 'error'
+  const isUnsupported = isDemoMode ? false : voiceStatus === 'unsupported'
+  const isListening = isDemoMode ? demoRecording : voiceStatus === 'listening'
+  const isPaused = isDemoMode ? false : voiceStatus === 'paused'
+  const isError = isDemoMode ? false : voiceStatus === 'error'
   const isVoiceActive = isListening || isPaused || isError
   const hasText = Boolean(displayValue.trim())
   const showComposer = hasText || isVoiceActive || isTypingOpen
+
+  /* Dev-only (?demo=1) progressive transcript streaming */
+  useEffect(() => {
+    if (!import.meta.env.DEV || !isDemoMode || !demoRecording) return
+    const words = DEMO_TRANSCRIPT.split(' ')
+    let index = 0
+    onDraftChange('')
+    const streamTimer = window.setInterval(() => {
+      index += 1
+      onDraftChange(words.slice(0, index).join(' '))
+      if (index >= words.length) {
+        window.clearInterval(streamTimer)
+      }
+    }, 150)
+    return () => window.clearInterval(streamTimer)
+  }, [demoRecording, isDemoMode, onDraftChange])
 
   /* Recording timer driven purely by existing voiceStatus */
   useEffect(() => {
@@ -161,6 +180,16 @@ export default function Today({ draft, onDraftChange, languageOption }: TodayPro
   }, [isListening])
 
   const handleMicToggle = useCallback(() => {
+    if (isDemoMode) {
+      if (demoRecording) {
+        setDemoRecording(false)
+        setElapsedSeconds(0)
+      } else {
+        setElapsedSeconds(0)
+        setDemoRecording(true)
+      }
+      return
+    }
     if (isUnsupported) return
     if (isListening) {
       finishVoice()
@@ -173,7 +202,7 @@ export default function Today({ draft, onDraftChange, languageOption }: TodayPro
     }
     setElapsedSeconds(0)
     startVoice()
-  }, [finishVoice, isError, isListening, isPaused, isUnsupported, resumeVoice, startVoice])
+  }, [demoRecording, finishVoice, isDemoMode, isError, isListening, isPaused, isUnsupported, resumeVoice, startVoice])
 
   /* Track focus on editable fields so Space shortcut never fires while typing */
   useEffect(() => {
@@ -237,6 +266,9 @@ export default function Today({ draft, onDraftChange, languageOption }: TodayPro
 
   const handleTypedSubmit = useCallback(() => {
     if (!displayValue.trim()) return
+    if (isDemoMode) {
+      setDemoRecording(false)
+    }
     if (interimText) {
       onDraftChange(displayValue)
     }
@@ -245,7 +277,7 @@ export default function Today({ draft, onDraftChange, languageOption }: TodayPro
     }
     setElapsedSeconds(0)
     navigate('review')
-  }, [displayValue, finishVoice, interimText, navigate, onDraftChange, voiceStatus])
+  }, [displayValue, finishVoice, interimText, isDemoMode, navigate, onDraftChange, voiceStatus])
 
   const handleOpenTyping = useCallback(() => {
     setIsTypingOpen(true)
@@ -259,13 +291,16 @@ export default function Today({ draft, onDraftChange, languageOption }: TodayPro
   }, [])
 
   const handleClear = useCallback(() => {
+    if (isDemoMode) {
+      setDemoRecording(false)
+    }
     if (isVoiceActive) {
       cancelVoice()
     }
     setElapsedSeconds(0)
     onDraftChange('')
     setIsTypingOpen(false)
-  }, [cancelVoice, isVoiceActive, onDraftChange])
+  }, [cancelVoice, isDemoMode, isVoiceActive, onDraftChange])
 
   const [recentSessions, setRecentSessions] = useState<SavedSession[]>(() =>
     getAllSessions().sessions.slice(0, 5),

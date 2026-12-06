@@ -69,6 +69,28 @@ export default function About() {
         </div>
       </section>
 
+      {/* Product demo video */}
+      <section aria-labelledby="demo-heading" className="flex flex-col gap-3">
+        <h2
+          id="demo-heading"
+          className="px-1 font-mono text-[13px] text-[var(--muted)]"
+        >
+          Product demo
+        </h2>
+        <div className="rounded-[24px] bg-card p-3 sm:p-4 shadow-[var(--shadow-faint)]">
+          <div className="aspect-video w-full overflow-hidden rounded-[16px] bg-[var(--inset)]">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/M4uS-3uw9Zk"
+              title="MindDump product demo"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          </div>
+        </div>
+      </section>
+
       {/* Project status — understated metadata */}
       <section aria-labelledby="status-heading" className="flex flex-col gap-3">
         <h2

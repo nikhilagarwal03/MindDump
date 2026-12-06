@@ -22,7 +22,7 @@ export const PROJECT_LINKS: ProjectLinkConfig[] = [
     key: 'youtube',
     label: 'YouTube Demo',
     description: 'Watch MindDump in action',
-    url: null,
+    url: 'https://youtu.be/M4uS-3uw9Zk',
   },
   {
     key: 'pitchDeck',
