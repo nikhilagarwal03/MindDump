@@ -26,3 +26,4 @@ server-dist
 *.sw?
 
 .vercel
+brag-output/

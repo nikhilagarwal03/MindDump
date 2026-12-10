@@ -87,9 +87,9 @@ Nothing invented. Nothing forced into a task. Just *your* thoughts, laid out cle
 
 ## 🎬 Demo & screenshot
 
-<video src="public/brag.mp4" controls width="100%"></video>
+<video src="public/demo.mp4" controls width="100%"></video>
 
-> [Watch the product demo video](public/brag.mp4)
+> [Watch the product demo video](public/demo.mp4)
 
 ![MindDump — Today / Capture](public/screenshot_website.png)
 
